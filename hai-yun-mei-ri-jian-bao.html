@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>海运每日简报</title>
+<style>
+:root{
+--bg:#eef2f5; --card:#ffffff; --ink:#10222e; --muted:#3f5566; --line:#c9d6df;
+--navy:#0b2e44; --navy2:#0e425f; --teal:#0a6b74; --up:#b3271a; --down:#14663d;
+--amber:#8a5a00; --amber-bg:#fdf3e0; --red-bg:#fdecea; --green-bg:#e7f4ec; --chip:#dde9f0;
+--shadow:0 1px 3px rgba(11,46,68,.08),0 4px 14px rgba(11,46,68,.06);
+}
+@media (prefers-color-scheme:dark){
+:root{--bg:#0a141c;--card:#132635;--ink:#eaf2f7;--muted:#b3c7d4;--line:#2a4356;
+--navy:#081c2a;--navy2:#0d334d;--teal:#4fc3cf;--up:#ffa294;--down:#6fd69b;
+--amber:#f0bc55;--amber-bg:#2c2310;--red-bg:#3a1a16;--green-bg:#14301f;--chip:#1c3649;
+--shadow:0 1px 3px rgba(0,0,0,.4);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+font-size:15px;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a{color:var(--teal)}
+button,select,input{font-family:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* header */
+header{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0e5a6d);color:#eef6fa;padding:20px 0 18px}
+.dateline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;color:#c8dde9}
+.dateline .issue{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+padding:2px 10px;border-radius:999px;color:#fff;font-weight:700}
+h1{margin:8px 0 4px;font-size:clamp(24px,5vw,36px);line-height:1.28}
+h1 .hl{color:#ffd166}
+.sub{color:#d3e5ef;max-width:760px;margin:0 0 14px}
+.archive{display:none;margin:0 0 14px;background:#7a1f14;border:1px solid #ffb3a7;color:#fff;
+border-radius:12px;padding:10px 14px;font-weight:700}
+.archive.show{display:block}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 12px}
+.kpi .k{font-size:12.5px;color:#c8dde9}
+.kpi .v{font-size:21px;font-weight:800;line-height:1.3}
+.kpi .d{font-size:13px}
+.up{color:var(--up)}.down{color:var(--down)}
+header .up{color:#ffb3a7}header .down{color:#8fe3b0}
+.alert{margin-top:12px;background:rgba(255,209,102,.16);border:1px solid rgba(255,209,102,.55);
+border-radius:12px;padding:10px 14px;font-size:14.5px}
+.alert b{color:#ffd166}
+.fresh{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:12.5px}
+.fresh span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px 9px;color:#e6f1f7}
+.fresh b{color:#ffd166}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+nav .wrap{padding-bottom:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--ink);text-decoration:none;background:var(--chip);border-radius:999px;
+padding:6px 13px;font-size:13.5px;min-height:44px;display:inline-flex;align-items:center}
+nav a.active{background:var(--navy2);color:#fff;font-weight:700}
+#copyBtn{margin-left:auto;background:var(--teal);color:#fff;border:0;border-radius:999px;
+padding:8px 16px;font-size:14px;min-height:44px;cursor:pointer;font-weight:700}
+@media (prefers-color-scheme:dark){#copyBtn{color:#06202a}nav a.active{background:var(--teal);color:#06202a}}
+
+section{margin-top:26px;scroll-margin-top:118px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.sec-head h2{margin:0;font-size:21px}
+.sec-head .tag{font-size:13px;color:var(--muted)}
+.datebadge{font-size:12.5px;font-weight:700;background:var(--chip);border-radius:999px;padding:2px 9px}
+.datebadge.stale{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.takeaway{background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:10px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.takeaway b{color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.src{font-size:13px;color:var(--muted)}
+p,li,td,th,h2,h3,summary,.takeaway,.notice{overflow-wrap:break-word}
+.card,.ov,.risk,.cal .ev,.fx,.trend .tr,.tj-stat{min-width:0}
+.bar-row>span{min-width:0}
+.tl p{min-width:0}
+ul.tight{margin:6px 0;padding-left:20px}
+ul.tight li{margin:4px 0}
+
+/* focus / personalization */
+.focus{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.focus .lbl{font-weight:700}
+.focus button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;font-size:14px}
+.focus button[aria-pressed="true"]{background:var(--navy2);color:#fff;font-weight:700;border-color:var(--navy2)}
+@media (prefers-color-scheme:dark){.focus button[aria-pressed="true"]{background:var(--teal);color:#06202a}}
+.dim{opacity:.42}
+.hit{outline:2px solid var(--teal);outline-offset:2px}
+tr.hit{outline:none}tr.hit td{background:var(--green-bg)}
+
+/* tianjin workbench */
+.tj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tj{border:1px dashed var(--amber);background:var(--amber-bg);border-radius:12px;padding:12px 14px}
+.tj h3{margin:0 0 4px;font-size:15.5px}
+.tj p{margin:0;font-size:14px}
+.check{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.check li{padding-left:24px;position:relative;font-size:14.5px}
+.check li::before{content:"☐";position:absolute;left:0;color:var(--teal);font-weight:700}
+
+.tj-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.tj-stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tj-stat .v{font-size:24px;font-weight:800;color:var(--teal);line-height:1.25}
+.tj-stat .k{font-size:13.5px;color:var(--muted)}
+.tj-missing{margin-top:16px;border:1px dashed var(--amber);background:var(--amber-bg);border-radius:12px;padding:6px 14px 12px}
+.tj-missing summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tj-missing .tj-grid{margin-top:8px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cal .ev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;box-shadow:var(--shadow)}
+.cal .d{font-weight:800;color:var(--teal)}
+.cal p{margin:2px 0 0;font-size:14px}
+
+/* overview */
+.overview{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.ov{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.ov .t{font-weight:700;margin-bottom:2px}
+.ov p{margin:0;color:var(--muted);font-size:14.5px}
+.ov.wide{grid-column:1/-1}
+
+/* rate table */
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+caption{display:table-caption;caption-side:top;text-align:left;font-weight:700;padding-bottom:8px;overflow-wrap:break-word}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill.up{background:var(--red-bg);color:var(--up)}
+.pill.down{background:var(--green-bg);color:var(--down)}
+.pill.flat{background:var(--chip);color:var(--muted)}
+.old{color:var(--amber);font-weight:700}
+.miss{color:var(--muted)}
+
+/* bars */
+.bar-row{display:grid;grid-template-columns:118px 1fr 92px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar-track{background:var(--chip);border-radius:6px;height:16px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:var(--teal)}
+.bar-fill.hot{background:#c0392b}.bar-fill.warm{background:#c98a12}.bar-fill.cool{background:#1e7d4f}
+.bar-val{text-align:right;font-weight:700}
+.trend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.trend2{grid-template-columns:repeat(2,1fr)}
+.trend .tr{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.trend .nm{font-weight:700}
+.trend .pts{font-size:14px;color:var(--muted)}
+
+/* notices */
+.notice{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--card)}
+.notice .when{font-weight:800;color:var(--amber)}
+.warn{background:var(--amber-bg);border:1px solid var(--amber);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14.5px}
+
+/* risk */
+.risk{border-radius:14px;padding:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.risk h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.level{font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px}
+.level.high{background:var(--red-bg);color:var(--up);border:1px solid var(--up)}
+.level.midhigh{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.level.mid{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+.risk p{margin:6px 0;font-size:14.5px}
+.risk .tj-impact{border-top:1px dashed var(--line);padding-top:8px}
+.disputed{background:var(--red-bg);border-radius:8px;padding:8px 10px;font-size:14px}
+
+/* timeline */
+.tl{list-style:none;margin:8px 0 0;padding:0}
+.tl li{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl .date{flex:0 0 92px;font-weight:800;color:var(--teal);font-size:14px;padding-top:1px}
+.tl p{margin:0;font-size:14.5px}
+.ptag{display:inline-block;font-size:12px;background:var(--chip);border-radius:999px;padding:0 8px;margin-right:4px;font-weight:700}
+
+/* fx */
+.fx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.fx .pair{font-size:13.5px;color:var(--muted)}
+.fx .rate{font-size:25px;font-weight:800;line-height:1.3}
+.fx .chg{font-size:13.5px}
+.conv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.conv input,.conv select{font-size:16px;padding:10px 12px;border:1px solid var(--line);
+border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
+.conv input{width:160px}
+.conv input.spread{width:96px}
+.conv label{font-size:13.5px;color:var(--muted)}
+#dirBtn{min-height:48px;min-width:48px;border-radius:10px;border:1px solid var(--line);
+background:var(--chip);color:var(--ink);cursor:pointer;font-size:18px;font-weight:800}
+.conv .out{font-size:19px;font-weight:800}
+.conv .out small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.conv .err{color:var(--up);font-weight:700;font-size:14px}
+.chipbtn{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+background:var(--chip);color:var(--ink);cursor:pointer;font-size:13.5px}
+
+.bigstat{display:flex;gap:18px;flex-wrap:wrap}
+.bigstat .b{min-width:130px}
+.bigstat .v{font-size:30px;font-weight:800;line-height:1.2}
+.bigstat .k{font-size:13.5px;color:var(--muted)}
+
+details.card summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.sources{font-size:13.5px}
+.sources li{margin:5px 0;word-break:break-all}
+footer{margin-top:30px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padding-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 20px;
+border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;font-size:14.5px;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast.fail{background:#7a1f14}
+#topBtn{position:fixed;right:16px;z-index:40;min-width:48px;min-height:48px;border-radius:999px;
+bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+border:1px solid var(--line);background:var(--navy2);color:#fff;cursor:pointer;font-size:18px;
+display:none;box-shadow:var(--shadow)}
+#topBtn.show{display:block}
+
+@media (max-width:760px){
+header{padding:12px 0 12px}
+.dateline{font-size:12px;gap:5px}
+h1{font-size:21px;margin:5px 0 7px}
+.sub{display:none}
+.kpis{grid-template-columns:repeat(3,1fr);gap:6px}
+.kpi{padding:6px 8px;border-radius:9px}
+.kpi .k{font-size:11px;line-height:1.35}
+.kpi .v{font-size:15.5px}
+.kpi .d{display:none}
+.kpis .kpi:last-child{grid-column:span 2}
+.alert{font-size:13px;padding:8px 11px;margin-top:9px;line-height:1.55}
+.fresh{display:none}
+nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+nav a{padding:4px 2px;font-size:12.5px;justify-content:center;text-align:center}
+#copyBtn{margin-left:0;grid-column:span 5;font-size:13.5px}
+section{scroll-margin-top:150px;margin-top:16px}
+#focusSec .src{display:none}
+#focusSec .card{padding:10px 12px}
+.focus{gap:6px}
+.focus button{padding:6px 12px;font-size:13.5px}
+.grid2,.grid3,.overview,.tj-grid,.cal,.trend,.check{grid-template-columns:1fr}
+.tj-stats{grid-template-columns:1fr 1fr}
+caption{display:block;width:100%}
+.fx-grid{grid-template-columns:repeat(2,1fr)}
+.bar-row{grid-template-columns:92px 1fr 78px}
+.card{padding:14px 12px}
+.tl .date{flex-basis:78px}
+table,caption,thead,tbody,tr,td{display:block;width:100%}
+thead{position:absolute;left:-9999px}
+tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+td{border-bottom:1px dashed var(--line);padding:6px 2px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:2px 10px;text-align:right}
+td:last-child{border-bottom:0}
+td::before{content:attr(data-l);color:var(--muted);font-weight:600;text-align:left;font-size:13px;flex:0 0 auto;margin-right:auto}
+td.r{text-align:right}
+}
+
+/* ===== 第二轮修复：首屏、导航、清单、图表、换算器与排版一致性 ===== */
+.wrap{padding-bottom:96px}
+h3{font-size:16px;line-height:1.45}
+.card h3:first-child{margin-top:0}
+.dateline{gap:6px 8px}
+#copyBtn{margin-left:auto;flex:0 0 auto}
+nav.wrap{flex-wrap:nowrap}
+nav a{white-space:nowrap;padding:6px 12px}
+section{scroll-margin-top:76px}
+.dim{opacity:.55}
+.cargo-dim{opacity:.45}
+.cargo-hit{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px}
+.kpi{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.kpi .k{color:var(--muted)}
+.kpi.up{color:var(--up)}.kpi.down{color:var(--down)}
+.fresh span{background:var(--chip);border:1px solid var(--line);color:var(--ink)}
+.fresh b{color:var(--teal)}
+.kpi-src{margin:8px 0 0}
+.tj-note{margin:10px 0 0;font-size:13.5px;color:var(--muted);background:var(--chip);border-radius:10px;padding:8px 12px}
+.check li{padding-left:0}
+.check label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--card)}
+.check input[type="checkbox"]{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--teal)}
+.check label.done span{text-decoration:line-through;color:var(--muted)}
+.check-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}
+.check-tools .prog{font-weight:700;color:var(--teal)}
+.cal .cd{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;background:var(--chip);color:var(--ink);border-radius:999px;padding:1px 8px;vertical-align:1px}
+.bar-row{grid-template-columns:104px minmax(0,1fr) 76px}
+.bar-fill{background:var(--teal)}
+.bar-fill.trunc{background:repeating-linear-gradient(45deg,var(--amber) 0 10px,#d9a441 10px 20px)}
+.bar-fill.tjbar{background:var(--navy2)}
+@media (prefers-color-scheme:dark){.bar-fill.tjbar{background:#7fd4de}}
+.bigstat .b{flex:1 1 130px;min-width:0}
+.tl .date{flex-basis:104px}
+.conv input,.conv select{max-width:100%;min-width:0}
+.conv .out{flex:1 1 230px;min-width:0;overflow-wrap:break-word}
+.allin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.allin label{font-size:13.5px;color:var(--muted);display:block}
+.allin input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px;margin-top:4px}
+.allin-out{margin-top:12px;font-size:17px;font-weight:800;overflow-wrap:break-word}
+.allin-out small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:2px}
+.sources li{word-break:normal;overflow-wrap:anywhere}
+details summary{padding:4px 0}
+.archive-card{margin-top:14px}
+@media (max-width:980px){.grid3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+header{padding:10px 0 12px}
+.dateline{font-size:12.5px}
+#copyBtn{min-height:44px;padding:6px 14px;font-size:13.5px}
+h1{font-size:21px;line-height:1.35}
+.alert{font-size:13.5px}
+nav{padding:6px 0}
+nav.wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+nav a{min-height:44px;padding:4px 2px;font-size:13px;justify-content:center;text-align:center}
+section{scroll-margin-top:112px;margin-top:18px}
+.sec-head h2{font-size:20px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpis .kpi:last-child{grid-column:span 2}
+.kpi{padding:9px 11px}
+.kpi .k{font-size:12px;line-height:1.4}
+.kpi .v{font-size:19px}
+.kpi .d{display:block;font-size:12.5px;line-height:1.45}
+.fresh{display:flex;font-size:12px;margin-top:10px}
+.tj-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tj-stat{padding:10px 11px}
+.tj-stat .v{font-size:20px}
+.bar-row{grid-template-columns:72px minmax(0,1fr) 62px;gap:8px;font-size:13px}
+.tl{gap:0}
+.tl li{gap:10px}
+.tl .date{flex-basis:82px;font-size:13px}
+.conv{gap:8px}
+.conv input{flex:1 1 130px;width:auto}
+.conv select{flex:1 1 120px}
+.conv input.spread{flex:0 1 92px;width:auto}
+.conv .out{flex-basis:100%}
+.allin{grid-template-columns:1fr}
+.fx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fx .rate{font-size:21px}
+.check{gap:8px}
+.focus button{min-height:44px}
+table td{gap:2px 8px}
+}
+
+
+/* ===== 运价预测板块 ===== */
+.fc-conf{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--chip);color:var(--ink);white-space:nowrap}
+.fc-trend{font-weight:800}
+.fc-range{font-weight:800;color:var(--teal);white-space:nowrap}
+#forecast td{font-size:14px}
+#forecast td:first-child{font-size:15px}
+@media (max-width:760px){
+nav .wrap{grid-template-columns:repeat(6,minmax(0,1fr))}
+nav a{font-size:12.5px;padding:4px 1px}
+#forecast td{text-align:left;justify-content:flex-start}
+#forecast td::before{flex:0 0 76px}
+}
+
+
+/* ===== 审计修复：页眉收紧、清单去重框、预测改卡片 ===== */
+header{padding:14px 0 14px}
+header .wrap,nav .wrap{padding-bottom:0}
+h1{margin:6px 0 2px}
+.check li::before{content:none}
+.fc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.fc-card{border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-width:0}
+.fc-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:6px}
+.fc-name{font-size:17px;font-weight:800}
+.fc-card p{margin:5px 0;font-size:14px;overflow-wrap:break-word}
+.fc-card .lbl{font-weight:700;color:var(--muted)}
+@media (max-width:760px){
+header{padding:10px 0 10px}
+.fc-grid{grid-template-columns:1fr}
+nav a{font-size:12px}
+}
+
+
+/* ===== WK51市场周报 + 图表 ===== */
+.wk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.wk-card{border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-width:0;background:var(--card);box-shadow:var(--shadow)}
+.wk-card h3{margin:0 0 4px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.wk-card p{margin:5px 0;font-size:14px;overflow-wrap:break-word}
+.dir{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.dir.up{background:var(--red-bg);color:var(--up)}
+.dir.down{background:var(--green-bg);color:var(--down)}
+.dir.flat{background:var(--chip);color:var(--muted)}
+.dir.mix{background:var(--amber-bg);color:var(--amber)}
+.chart{margin-top:16px}
+.chart h3{margin:0 0 2px}
+.legend{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.div-row{display:grid;grid-template-columns:104px minmax(0,1fr) 84px;gap:8px;align-items:center;margin:6px 0;font-size:13.5px}
+.div-row>span{min-width:0;overflow-wrap:break-word}
+.div-track{position:relative;height:18px;background:var(--chip);border-radius:5px;min-width:0}
+.div-track::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted);opacity:.65}
+.div-fill{position:absolute;top:3px;height:12px;border-radius:4px;background:var(--teal)}
+.div-fill.pos{background:#c0392b}.div-fill.neg{background:#1e7d4f}.div-fill.alt{background:var(--navy2)}
+@media (prefers-color-scheme:dark){.div-fill.pos{background:#ff8a75}.div-fill.neg{background:#4cc38a}.div-fill.alt{background:#7fd4de}}
+.div-val{text-align:right;font-weight:700;white-space:nowrap}
+.stack{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.stack span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;min-width:0}
+.stack .s1{background:#0e5a6d}.stack .s2{background:#2e7d9b}.stack .s3{background:#c98a12}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.mini-grid .card{min-width:0}
+svg.mini{width:100%;height:auto;display:block}
+svg.mini text{fill:var(--ink);font-size:11.5px}
+svg.mini .axis{stroke:var(--line);stroke-width:1}
+svg.mini .line{fill:none;stroke:var(--teal);stroke-width:2.5}
+svg.mini circle{fill:var(--teal)}
+.iv-row{display:grid;grid-template-columns:88px minmax(0,1fr) 104px;gap:8px;align-items:center;margin:7px 0;font-size:13.5px}
+.iv-row>span{min-width:0;overflow-wrap:break-word}
+.iv-track{position:relative;height:20px;background:var(--chip);border-radius:5px;min-width:0}
+.iv-track::before{content:"";position:absolute;left:37.5%;top:0;bottom:0;width:1px;background:var(--muted);opacity:.65}
+.iv-fill{position:absolute;top:4px;height:12px;border-radius:4px;background:var(--teal)}
+.iv-fill.pos{background:#c0392b}.iv-fill.neg{background:#1e7d4f}.iv-fill.mix{background:#c98a12}
+@media (prefers-color-scheme:dark){.iv-fill.pos{background:#ff8a75}.iv-fill.neg{background:#4cc38a}.iv-fill.mix{background:#f0bc55}}
+.iv-val{text-align:right;font-weight:700;font-size:12.5px;overflow-wrap:break-word}
+.fc-range{white-space:normal;overflow-wrap:break-word}
+.div-val{white-space:normal;overflow-wrap:break-word}
+.fc-cal{background:var(--chip);border-radius:8px;padding:7px 10px}
+.fc-cal.diff{background:var(--amber-bg);border:1px solid var(--amber)}
+@media (max-width:760px){
+.wk-grid,.mini-grid{grid-template-columns:1fr}
+.div-row{grid-template-columns:78px minmax(0,1fr) 70px;font-size:12.5px;gap:6px}
+.iv-row{grid-template-columns:62px minmax(0,1fr) 82px;font-size:12.5px;gap:6px}
+.iv-val{font-size:11.5px}
+}
+
+/* ===== 信息层级优化：今日重点首屏 + 细节折叠 ===== */
+header{padding:16px 0 18px}
+.dateline{font-size:13px}
+h1{font-size:clamp(22px,4.5vw,32px)}
+.today{margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:16px 18px}
+.today-label{font-size:13px;font-weight:800;color:#ffd166;letter-spacing:.08em}
+.today-tj{font-size:19px;font-weight:800;line-height:1.5;margin:6px 0 12px}
+.today-tj small{display:block;font-size:13px;font-weight:400;color:#c8dde9;margin-top:2px}
+.today-changes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.change{background:rgba(8,28,42,.55);border-radius:12px;padding:12px 14px;min-width:0}
+.change .chead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.change .arrow{font-size:20px;font-weight:900;line-height:1}
+.change .arrow.up{color:#ffb3a7}.change .arrow.down{color:#8fe3b0}
+.change b{font-size:16.5px}
+.change p{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:#d3e5ef}
+.keynums{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.28)}
+.keynums .kn{min-width:0}
+.keynums .kn span{display:block;font-size:12px;color:#c8dde9}
+.keynums .kn b{font-size:20px;line-height:1.3}
+.keynums .kn small{font-size:12.5px;color:#c8dde9}
+.keynums .kn .up{color:#ffb3a7}.keynums .kn .down{color:#8fe3b0}
+.today #copyBtn{margin-left:auto}
+nav .wrap{flex-wrap:nowrap}
+section{margin-top:22px;scroll-margin-top:72px}
+.sec-head h2{font-size:22px}
+.sec-head .tag{font-size:12.5px;color:var(--muted)}
+.takeaway{font-size:16px;line-height:1.65;padding:12px 16px}
+details.fold{margin-top:8px}
+details.fold>summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14px;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"＋";font-weight:800}
+details.fold[open]>summary::after{content:"－"}
+.fold-body{padding-top:2px}
+.wk-card,.fc-card{padding:12px 15px}
+.wk-card h3{margin:0}
+.fc-head{margin-bottom:0}
+.notices-h{margin:18px 0 2px;font-size:17px}
+#focusSec{margin-top:18px}
+#focusSec .card{padding:12px 16px}
+/* ===== 一键展开/收起 ===== */
+#expandBtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65);border-radius:999px;
+padding:8px 16px;font-size:14px;min-height:44px;cursor:pointer;font-weight:700;flex:0 0 auto}
+@media (max-width:760px){
+header{padding:12px 0 14px}
+h1{font-size:20px}
+.today{padding:13px 14px;margin-top:11px;border-radius:14px}
+.today-tj{font-size:17px;margin:5px 0 10px}
+.today-changes{grid-template-columns:1fr;gap:8px}
+.change{padding:10px 12px}
+.change p{font-size:13px}
+.keynums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keynums .kn b{font-size:17px}
+.keynums .kn small{display:block}
+.today #copyBtn{grid-column:1/-1;margin-left:0;width:100%}
+nav .wrap{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+nav a{font-size:12.5px;padding:4px 1px;justify-content:center;text-align:center;min-height:44px}
+section{scroll-margin-top:64px;margin-top:18px}
+.takeaway{font-size:15.5px}
+.sec-head h2{font-size:20px}
+}
+@media (max-width:760px){
+.today #copyBtn{grid-column:span 2}
+.today #expandBtn{grid-column:span 1;width:100%;padding:8px 4px;font-size:13.5px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<p class="archive" id="archiveBanner" role="alert"></p>
+<div class="dateline"><span class="issue">第一期</span><span id="issueDateText">2026年12月14日（星期一）上午截稿（具体时刻未记录）</span><span>面向天津货代</span></div>
+<h1>欧地涨、美西跌，<span class="hl">今明两天是宣涨窗口</span></h1>
+<div class="today" id="today">
+<div class="today-label">今日重点</div>
+<p class="today-tj">天津港：轻度拥堵，本地不是瓶颈——直航优先于经上海中转
+<small>中位等待 0.37 天（11月29日–12月5日）；12月12日在港 19 艘、未来 7 天计划到港 33 艘次（AIS 聚合，非官方）· <a href="#tianjin" style="color:#ffd166">天津详情 ↓</a></small></p>
+<div class="today-changes">
+<div class="change"><div class="chead"><span class="arrow up">▲</span><b>欧地大涨，宣涨落地中</b></div>
+<p>欧洲 +15.85%、地中海 +9.48%（12月11日）；马士基 PSS 今日生效、MSC FAK 明日上调，欧地货先锁舱。</p></div>
+<div class="change"><div class="chead"><span class="arrow down">▼</span><b>美西跌破 $6,000</b></div>
+<p>美西 $5,899/FEU、跌 3.15%，美东 $8,115、涨 0.23% 横盘；美线下旬宣涨能否落地是关键。</p></div>
+<div class="change"><div class="chead"><span class="arrow up">▲</span><b>中东高位，霍尔木兹高风险</b></div>
+<p>波斯湾 $7,325/TEU、涨 5.2%；周报中东再涨 $300/300，先确认接单与战争险再承诺交期。</p></div>
+</div>
+<div class="keynums num">
+<div class="kn"><span>SCFI 综合 · 12月11日</span><b>3,715.63</b> <small class="up">▲ +3.03% 年内新高</small></div>
+<div class="kn"><span>美元/人民币中间价 · 12月14日</span><b>6.7057</b> <small>人民币调升 31 基点</small></div>
+<div class="kn"><span>布伦特原油 · 12月14日早盘</span><b>$85.01</b> <small class="down">▼ 上周累计跌 7.5%</small></div>
+<button id="copyBtn" type="button">复制今日摘要</button>
+<button id="expandBtn" type="button" aria-expanded="false">展开全部</button>
+</div>
+</div>
+</div>
+</header>
+
+<nav aria-label="板块导航"><div class="wrap">
+<a href="#today" title="今日重点">重点</a><a href="#tianjin" title="天津港汇总">天津</a><a href="#rates" title="运价">运价</a><a href="#weekly" title="市场周报 WK51">周报</a><a href="#forecast" title="海运费预测">预测</a><a href="#schedule" title="船期与舱位、港口">船期</a><a href="#risk" title="航线风险与政策">风险</a><a href="#cost" title="成本面与汇率">汇率</a>
+</div></nav>
+
+<main class="wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section id="tianjin">
+<div class="sec-head"><h2>天津港汇总 · 最新可得</h2><span class="datebadge">轻度拥堵</span><span class="tag">等待 11月29日–12月5日 · 船况 12月12日 AIS（非官方），日期见卡内</span></div>
+<div class="takeaway"><b>一句话：</b>天津本地不是瓶颈——等待明显短于上海、青岛、宁波，天津直航优先于经上海中转；真正的瓶颈在上海中转与欧美目的港内陆段。</div>
+<div class="card">
+<div class="tj-stats num">
+<div class="tj-stat"><div class="v">0.37 天</div><div class="k">中位等待 · 低拥堵<br><b>2026年11月29日–12月5日</b>，Portcast（转引）</div></div>
+<div class="tj-stat"><div class="v">19 艘</div><div class="k"><b>2026年12月12日</b>在港集装箱船<br>平均在港 23 小时（<a href="https://www.hangyun365.com/ports/CNTXG.html" target="_blank" rel="noopener">AIS 聚合</a>，非官方）</div></div>
+<div class="tj-stat"><div class="v">33 艘次</div><div class="k">未来 7 天计划到港<br><b>2026年12月12日</b> AIS 聚合，非官方</div></div>
+<div class="tj-stat"><div class="v">2,144 万 TEU</div><div class="k"><b>2026年1–10月</b>集装箱量，+2.8%<br>交通运输部口径（转引）</div></div>
+</div>
+<details class="fold"><summary>展开详情：等待对比 · 天气公告 · 对天津出货的影响</summary><div class="fold-body"><ul class="tight num">
+<li>等待对比：天津 0.37 天，上海 2.06、青岛 1.61、宁波 1.46、洛杉矶/长滩 1.13、鹿特丹 2.08、伦敦门户 4.00 天（天津为中位等待、其余为 7 日平均等待，口径不同只作量级参考，图见<a href="#ports">港口板块</a>；其余港口源：<a href="https://mykn.kuehne-nagel.com/news/article/port-operational-updates-from-08-12-2026" target="_blank" rel="noopener">Kuehne+Nagel 周报</a>）</li>
+<li>津冀「公转水」试运营累计 8,706 标箱；秦皇岛—天津支线每周 4–5 班、单箱省 300–800 元（<a href="https://finance.sina.cn/2026-12-08/detail-inkciwke6410670.d.html" target="_blank" rel="noopener">12月8日报道</a>）</li>
+<li>2026年11月中旬强风曾累计停工 39 小时、提货延误 1–3 天（历史记录，非今日）</li>
+</ul>
+<p class="tj-note"><b>天津天气与码头公告：</b>本期截稿前未查到 2026年12月14日当日官方大风/雾预警或码头停工公告，故不作「今日无预警」的断言；提箱、开船前以天津港与气象部门当日公告为准。暂缺项统一收在下方折叠区。</p>
+<h3 style="margin:16px 0 4px">对天津出货的影响</h3>
+<ul class="tight">
+<li data-routes="me"><b>中东货：</b>霍尔木兹高风险，按「高价＋长时效＋战争险另询」报价，先确认承运人是否接单再承诺交期</li>
+<li data-routes="eu"><b>欧地货：</b>逐航次确认走苏伊士还是好望角，两种走法交期差可达 10 天以上，报价单上写明路径</li>
+<li data-routes="use"><b>美东货：</b>12月27日巴拿马减吃水（约减载 350 TEU/船），提前锁定载重/舱位，重货注意甩柜风险</li>
+<li data-routes="usw use eu me sea anz jk latam"><b>报关：</b>1月1日海关新规施行，委托关系提前留痕自查（见<a href="#policy">政策板块</a>）</li>
+</ul>
+</div></details>
+<details class="fold"><summary>今日订舱确认清单（9 项，可勾选）</summary><div class="fold-body">
+<div class="check-tools"><span class="prog" id="checkProg" aria-live="polite">已确认 0 / 9</span><button class="chipbtn" type="button" id="checkReset">重置勾选</button><span class="src">可直接勾选，仅本次打开页面内有效，刷新后重置</span></div>
+<ul class="check" id="checkList"><li><label><input type="checkbox" class="check-box" aria-label="天津当日成交价（20/40/40HQ 分开）与价格有效期"><span>天津当日成交价（20/40/40HQ 分开）与价格有效期</span></label></li>
+<li><label><input type="checkbox" class="check-box" aria-label="附加费口径：PSS/FAK 是否含燃油、碳、运河费"><span>附加费口径：PSS/FAK 是否含燃油、碳、运河费</span></label></li>
+<li><label><input type="checkbox" class="check-box" aria-label="船名航次、ETD、截关/截单时间、是否跳港"><span>船名航次、ETD、截关/截单时间、是否跳港</span></label></li>
+<li><label><input type="checkbox" class="check-box" aria-label="空箱堆场、提箱时间、免箱期与滞箱费"><span>空箱堆场、提箱时间、免箱期与滞箱费</span></label></li>
+<li><label><input type="checkbox" class="check-box" aria-label="欧地货走苏伊士还是好望角（交期差 10 天以上）"><span>欧地货走苏伊士还是好望角（交期差 10 天以上）</span></label></li>
+<li><label><input type="checkbox" class="check-box" aria-label="美东货 12月27日后巴拿马减载的舱位/载重"><span>美东货 12月27日后巴拿马减载的舱位/载重</span></label></li>
+<li><label><input type="checkbox" class="check-box" aria-label="中东货战争险报价与承运人是否接单"><span>中东货战争险报价与承运人是否接单</span></label></li>
+<li><label><input type="checkbox" class="check-box" aria-label="报关委托关系留痕（1月1日新规，见政策）"><span>报关委托关系留痕（1月1日新规，见政策）</span></label></li>
+<li><label><input type="checkbox" class="check-box" aria-label="CMA普箱放箱时间限制与热门航线提前锁舱（WK51周报）"><span>CMA普箱放箱时间限制与热门航线提前锁舱（WK51周报）</span></label></li></ul>
+</div></details>
+<details class="tj-missing">
+<summary>查不到 / 未确认：天津实价 · 船期 · 空箱等（展开查看）</summary>
+<div class="tj-grid">
+<div class="tj"><h3>💰 天津实际成交价</h3><p>公开渠道未查到可靠数据。本页运价为上海出口/指数口径，<b>不等于天津成交价</b>；报价前向船公司/同行询当日天津价，并分列基本运费与附加费。</p></div>
+<div class="tj"><h3>🚢 天津实际船期</h3><p>未查到逐班公开船期。已知仅：未来 7 天计划到港集装箱船 33 艘次（2026年12月12日 AIS 聚合，非官方）。ETD、截关、跳港须逐班向船公司确认。</p></div>
+<div class="tj"><h3>📦 空箱 / 堆场 / 免箱期</h3><p>提箱还箱、堆场位置、免箱期与滞箱费标准，本期未查到公开数据。订舱时一并确认，尤其 40 高柜（40HQ）供应——本页指数价未拆 40HQ。</p></div>
+</div>
+<h3 style="margin:14px 0 2px">其他查不到 / 未确认</h3>
+<ul class="tight" style="margin-top:10px">
+<li>SCFI 红海分航线公开数：未查到可靠来源；澳新、日韩、拉美当前指数价已补入运价预测板块</li>
+<li>40高柜（40HQ）分航线价、11月/12月全球准班率、天津港官方当日拥堵/停工公告：未查到公开可靠数据</li>
+<li>霍尔木兹「5 艘油轮触雷」说法：伊朗与美军说法冲突，未独立证实</li>
+<li>欧盟第22轮对俄制裁 12月14日表决结果、中美停火延长共同确认文本：截稿前未查到</li>
+<li>舟山 VLSFO 12月11日具体价格（订阅数据）、主要船公司 12月 LSS 下调公告、达飞/MSC 通知官网原文直达：未查到</li>
+<li>巴拿马运河新增附加费公告（12月2日决定后）：未查到</li>
+<li>船公司合并新公告、全网性订舱/单证新规（12月14日）：未查到，如实记为无重大变化</li>
+<li>天津港 2026年12月14日当日大风/雾预警、码头作业/停工公告：截稿前未查到官方当日公告</li>
+<li>40高柜（40HQ）分航线价、拼箱（LCL）价、冷藏箱价：本页指数未拆分，未查到可靠公开数，询价时与 20/40 尺分开确认</li>
+</ul>
+</details>
+</div>
+</section>
+<section id="focusSec" aria-label="航线聚焦">
+<div class="card">
+<div class="focus" role="group" aria-label="选择你的主航线，相关内容会高亮">
+<span class="lbl">我的主航线：</span>
+<button type="button" data-route="all" aria-pressed="true">全部</button>
+<button type="button" data-route="usw" aria-pressed="false">美西</button>
+<button type="button" data-route="use" aria-pressed="false">美东</button>
+<button type="button" data-route="eu" aria-pressed="false">欧洲/地中海</button>
+<button type="button" data-route="me" aria-pressed="false">中东</button>
+<button type="button" data-route="sea" aria-pressed="false">东南亚</button>
+<button type="button" data-route="anz" aria-pressed="false">澳新</button>
+<button type="button" data-route="jk" aria-pressed="false">日韩</button>
+<button type="button" data-route="latam" aria-pressed="false">拉美</button>
+</div>
+<p class="src" style="margin:8px 0 0">相关条目高亮、其余变淡（不隐藏）；仅本次打开有效，刷新重置。告诉小缪主航线后可固定排最前。</p>
+</div>
+</section>
+<section id="rates">
+<div class="sec-head"><h2>运价</h2><span class="datebadge">指数 12月11日</span><span class="tag">SCFI 12月11日 · Drewry 12月10日（来源与口径见展开详情）</span></div>
+<div class="takeaway"><b>一句话：</b>欧地强势挺价，美西仍是淡季买方市场。</div>
+<div class="card">
+<table class="num" id="rateTable">
+<caption>主要航线即期指数价（统一折算美元/FEU，非天津成交价、非报价）</caption>
+<thead><tr><th>航线</th><th class="r">统一价 美元/FEU</th><th class="r">原口径</th><th class="r">周变化</th><th class="r">20尺价</th><th>指数发布日 / 口径</th></tr></thead>
+<tbody id="rateBody"></tbody>
+</table>
+<details class="fold"><summary>展开详情：口径说明 · Drewry 交叉验证 · 统一价对比图</summary><div class="fold-body"><p class="src">订舱难度量化依据：欧洲周涨 15.85%（约 +644 美元/FEU）、地中海 +9.48%，美西 −3.15%——价差方向即供需松紧信号，此为推断、非订舱成功率统计。来源：上海航运交易所经<a href="https://news.cnyes.com/news/id/6690849?utm_source=pnn&utm_medium=referral" target="_blank" rel="noopener">钜亨网/财联社转引</a>，Drewry 官网核对。</p><p class="src">口径说明：统一价折算为美元/FEU 方便横比，原口径单列；绝对涨跌由涨跌幅反推、取约数。波斯湾、东南亚原指数为美元/TEU，统一价按 ×2 折算（实际 40尺价通常不等于 20尺两倍，仅供横比，报价用原口径）。东南亚 12月11日为 $1,232/TEU（跌 0.65%），12月4日为 $1,240/TEU。澳新、日韩、拉美的当前指数价见下方运价预测板块。「指数发布日」不是报价有效期，订舱价以船公司当日报价为准。本表未含 40高柜（40HQ）、拼箱（LCL）与冷藏箱价格——指数未拆分、公开渠道未查到可靠数，询价时分开确认（见天津港板块折叠区）。</p>
+<p class="src">Drewry WCI 交叉验证（12月10日，美元/40尺，<a href="https://www.drewry.co.uk/supply-chain-advisors/world-container-index-weekly-update" target="_blank" rel="noopener">官网</a>）：上海—鹿特丹 4,244（涨 6%）、热那亚 5,793（涨 4%）、洛杉矶 6,523（跌 3%）、纽约 7,386（持平）、新加坡 2,342（涨 3%）、杰贝阿里 9,132（涨 3%），与 SCFI 方向一致。注：个别快讯把 SCFI 写成 3,716.63 点，按上期 3,606.44＋109.19 应为 3,715.63，本报采用后者。</p>
+<div style="margin-top:14px" role="img" aria-label="主要航线统一价条形图，美元每FEU：波斯湾折算14650最高且条形已截断，美东8115为其余航线满格，地中海6639，美西5899，欧洲4707，东南亚折算2464最低。波斯湾与东南亚为TEU价乘2折算。颜色统一，不代表风险等级。">
+<div class="src" style="margin-bottom:4px">统一价对比（美元/FEU）：波斯湾*条形已截断（实际 14,650，约为美东 1.8 倍），其余航线以美东 8,115 为满格缩放；颜色统一、不代表风险。*波斯湾、东南亚为 TEU×2 折算</div>
+<div class="bar-row num" data-routes="me"><span>波斯湾*（截断）</span><div class="bar-track"><div class="bar-fill trunc" style="width:100%"></div></div><span class="bar-val">14,650</span></div>
+<div class="bar-row num" data-routes="use"><span>美东</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-val">8,115</span></div>
+<div class="bar-row num" data-routes="eu"><span>地中海</span><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div><span class="bar-val">6,639</span></div>
+<div class="bar-row num" data-routes="usw"><span>美西</span><div class="bar-track"><div class="bar-fill" style="width:73%"></div></div><span class="bar-val">5,899</span></div>
+<div class="bar-row num" data-routes="eu"><span>欧洲</span><div class="bar-track"><div class="bar-fill" style="width:58%"></div></div><span class="bar-val">4,707</span></div>
+<div class="bar-row num" data-routes="sea"><span>东南亚*</span><div class="bar-track"><div class="bar-fill" style="width:30%"></div></div><span class="bar-val">2,464</span></div>
+</div>
+</div></details>
+<div class="chart">
+<h3>各航线运价周涨跌幅图（SCFI，12月11日）</h3>
+<p class="legend">中线为 0，右红＝涨、左绿＝跌（与风险分级无关）；由上方运价表同一数据源生成，数值见条端</p>
+<div id="pctChart" role="img" aria-label="各航线周涨跌幅横向条形图：欧洲涨15.85%，地中海涨9.48%，波斯湾涨5.2%，美东涨0.23%，东南亚跌0.65%，美西跌3.15%。"></div>
+</div>
+<details class="fold"><summary>展开详情：指数两期走势（SCFI / CCFI / WCI）</summary><div class="fold-body"><div class="trend num" aria-label="指数两期走势">
+<div class="tr"><div class="nm">SCFI 综合</div><div class="pts">上期 3,606.44 → 本期 <b>3,715.63</b>（涨 109.19 点）· 三连涨、年内新高</div></div>
+<div class="tr"><div class="nm">CCFI 综合</div><div class="pts">上期约 1,885 → 本期 <b>1,917.29</b>（涨约 32 点，+1.7%）· 结束两周下跌</div></div>
+<div class="tr"><div class="nm">Drewry WCI</div><div class="pts">上期约 $4,315 → 本期 <b>$4,358</b>/40尺（涨约 $43，+1%）· 连涨第二周</div></div>
+</div>
+<p class="src">趋势说明：本期只有上期→本期两个可核对点位（上期为按涨跌幅反推的约数），不画更长曲线冒充趋势；每日更新后在此累积多期走势。</p>
+</div></details>
+</div>
+
+<h3 class="notices-h">宣涨通知 · 今明两天</h3>
+<div class="notice" data-routes="eu"><span class="when">12月14日生效</span> · <b>马士基 PSS 上调</b>（11月25日官网通知）：远东→北欧 750/1,500 美元（20/40尺），远东→地中海 1,000/2,000 美元，含中国起运。<a href="https://www.maersk.com/news/articles/2026/11/25/revise-peak-season-surcharge-far-east-asia-north-europe" target="_blank" rel="noopener">Maersk 官网通知</a></div>
+<div class="notice" data-routes="eu"><span class="when">12月14日起</span> · <b>达飞</b>亚洲→北欧 PSS 800 美元/TEU（转引，适用条件以官网/合约为准）。</div>
+<div class="notice" data-routes="eu"><span class="when">12月15日起</span> · <b>MSC FAK 上调</b>：远东→北欧 5,600 美元/40尺（此前 4,600），西地中海/亚得里亚/东地中海 7,500 美元/40尺；FAK 含 12月全球燃油附加费 304 美元/TEU，碳/海盗/运河等另计。<span class="src">来源：12月4日行业转引 MSC 通知</span></div>
+<div class="notice" data-routes="usw use eu"><span class="when">12月15日参考价</span> · 货代口径 FAK：美西约 7,500、美东约 10,500、欧洲约 4,300 美元/FEU，分别较前期约 +1,100/+2,500/+800；多家货代对美线兑现程度存疑。<span class="src">来源：12月11日钜亨网/自由财经引货揽业者</span></div>
+<div class="warn">⚠️ 以上为<b>宣涨/参考价，非已成交价</b>；订舱以船公司当日报价、舱位与附加费口径为准；天津港汇总见<a href="#tianjin">顶部</a>。</div>
+</section>
+<section id="weekly">
+<div class="sec-head"><h2>市场周报 · WK51</h2><span class="datebadge">最新一期 WK51</span><span class="tag">用户每周提供 · 现货市场观察口径</span></div>
+<div class="takeaway"><b>总判断：</b>12月至明年1月供需双增——欧地偏强、美线偏弱、中东红海溢价、近洋分化平稳。</div>
+<details class="fold"><summary>展开详情：周报总判断全文要点</summary><div class="fold-body"><p style="margin:4px 0"><b>总判断（周报）：</b>年末出货旺季叠加短期运力收缩，看多情绪升温，<b>12月至明年1月处于供需双增窗口</b>。欧地涨价与苏伊士复航共振、行情偏强；美线震荡偏弱，下旬宣涨是关键；中东、红海地缘溢价持续；近洋内部结构性分化、整体相对平稳。货量上欧地、中东、印尼、釜山、光阳支撑较强，美线、非洲、仁川偏弱。</p><p class="src">来源：用户 2026年12月14日提供的 WK51 集运市场周报全文提炼，周报由用户每周提供、随新一期更新；与指数口径的差异在运价预测板块逐航线并列标注。</p></div></details>
+<div class="wk-grid">
+<div class="wk-card" data-routes="eu"><h3>欧基 <span class="dir up">▲ 偏强</span></h3><details class="fold"><summary>展开详情</summary><p>年末备货、运价上行、船东挺价，涨价逐步落地；<b>MSK AE3 本周空班</b>加剧紧张，长协客户优先放舱；<b>OA 联盟直航接近爆仓</b>，有货尽早订舱；<b>MSC 现货订舱需排队审批</b>。苏伊士复航后绕行与运河船舶集中抵港、加剧欧洲拥堵，收缩有效舱位，与提价共同托底。</p></details></div>
+<div class="wk-card" data-routes="eu"><h3>地西 / 地东 <span class="dir up">▲ 结构性偏强</span></h3><details class="fold"><summary>展开详情</summary><p><b>地西直航快船稀缺</b>、放舱有限，运价溢价显著；地东舱位相对宽裕，但<b>埃及、土耳其货量集中，重货订舱阻力大</b>。12月上旬快速上行后现货舱位紧张，船司择优接单、严控箱型货重，小柜重货门槛抬升、<b>甩柜风险上升</b>。</p></details></div>
+<div class="wk-card" data-routes="usw use"><h3>美西 / 美东 <span class="dir down">▼ 震荡偏弱</span></h3><details class="fold"><summary>展开详情</summary><p>上半月运价沿用，旺季收尾、货盘走弱，船舶港口费暂缓期拉长使成本支撑消退，<b>下旬宣涨落地是关键节点</b>；现货承压但舱位仍<b>满载、偶有甩柜</b>，船东强势推进下旬宣涨。<b>洛杉矶、长滩箱堆积压，铁路疏运不畅</b>、内陆转运拉长，叠加冬季雨雪与燃油附加费上调，时效成本不确定性上升。</p></details></div>
+<div class="wk-card" data-routes="latam"><h3>南美西 / 南美东 / 加勒比 <span class="dir mix">分化</span></h3><details class="fold"><summary>展开详情</summary><p><b>南美西及墨西哥</b>月初拉涨未获需求支撑、<b>涨幅基本回吐</b>，偏弱下行、随行就市（CMA 直航尽早订）；<b>南美东逆势走强</b>，12月回升多方验证，装载率良好、持续上调、<b>短期难跌，建议提前锁舱</b>；<b>加勒比平稳</b>，依托美线共船支撑。</p></details></div>
+<div class="wk-card" data-routes="me"><h3>中东 <span class="dir up">▲ 涨 $300/300</span></h3><details class="fold"><summary>展开详情</summary><p>稳中有升，<b>市场运费继续上涨 $300/300</b>（20/40尺），节日备货叠加一季度前置货，询盘放量、旺季附加费逐步上调。运力紧张、可选船东少：MSC 相对充裕（KHOR FAKKAN 本港货转运 Sajaa ICD）；<b>CMA 爆仓涨价</b>、二程母船紧缺；ESL 正常收货同步涨价、舱位偏少；<b>HPL 停航、KMTC 暂停接载</b>。</p></details></div>
+<div class="wk-card" data-routes="me"><h3>印巴 / 红海 <span class="dir mix">印巴松动 · 红海走强</span></h3><details class="fold"><summary>展开详情</summary><p><b>印巴松动</b>，部分直航小幅<b>下调 $100/100</b>，装载率约八成，月初提价未兑现、上旬企稳；<b>卡拉奇走强、舱位紧张</b>，提前订舱。<b>红海 JEDDAH 重回高位</b>，主流船东<b>上调约 $100–200</b>，中小船东同步小涨；<b>TSL 20号加挂直航</b>、报价同步上调；JEDDAH 倾向轻货及大高箱，中谷小箱优势明显。</p></details></div>
+<div class="wk-card" data-routes="anz"><h3>澳新（澳东） <span class="dir up">▲ 上调 $200/400</span></h3><details class="fold"><summary>展开详情</summary><p><b>澳东运价开始上调约 $200/400</b>；部分前期已处高位的船东维持现价，中小船东及优势船东同步执行该幅度上调。（与下方预测板块「澳新续跌」的差异已并列标注，不互相覆盖。）</p></details></div>
+<div class="wk-card" data-routes="me anz"><h3>东非 / 南非 / 西非 <span class="dir down">▼ 偏弱下行</span></h3><details class="fold"><summary>展开详情</summary><p>东南非、莫桑供给偏松、运价延续下行，<b>东非领跌</b>、实单议价空间放开；南非依托港口拥堵跌幅收窄，莫桑比克同步偏弱。西非运力充裕、运价承压，年末新增货盘有限、仍有下行弹性。观察变量：主力船东若协同控舱/减班/实质性停航，有望阶段性稳住行情。</p></details></div>
+<div class="wk-card" data-routes="sea"><h3>东南亚 <span class="dir mix">结构性紧缺</span></h3><details class="fold"><summary>展开详情</summary><p>整体平稳、停航较少略托班，但分流向紧缺：<b>新马、印尼舱位供不应求</b>——新马直航提前一周左右几乎接满（YM 17号有加班船仍无大量剩余），运费沿用、小柜优先、轻货有特价舱、高箱价高舱紧；<b>印尼直航十分紧缺，多家主流船司运费大幅飙升</b>；<b>泰越小幅调涨约 $50/50</b>（长荣 KTP 停一班直航，波动不大）。</p></details></div>
+<div class="wk-card" data-routes="jk"><h3>日韩 <span class="dir mix">分化</span></h3><details class="fold"><summary>展开详情</summary><p><b>釜山、光阳继续爆仓</b>，船舶<b>托班平均 5 天以上</b>加剧紧张，价格沿用、<b>提前 2 周左右订舱</b>；<b>仁川供大于求，价格再次下行约 $100/100</b>；日基稳定（名古屋回归其他港口价），<b>日偏（北海道等）部分港口普涨</b>，一类点沿用。</p></details></div>
+</div>
+<div class="card chart">
+<h3>WK51 周报调价幅度图（周报明示数字）</h3>
+<p class="legend">美元/20尺（40尺幅度见上方卡片：中东 300、澳东 400、泰越 50、印巴 −100、仁川 −100）；中线为 0，右红＝上调、左绿＝下调。未明示幅度的航线（欧地、美线、南美、非洲、印尼飙升等）不画条、不编数字</p>
+<div role="img" aria-label="WK51周报调价幅度条形图，美元每20尺：中东上调300，澳东上调200，红海JEDDAH上调100至200，泰越上调50，印巴下调100，仁川下调100。">
+<div class="div-row num"><span>中东</span><div class="div-track"><div class="div-fill pos" style="left:50%;width:50%"></div></div><span class="div-val">+$300</span></div>
+<div class="div-row num"><span>澳东</span><div class="div-track"><div class="div-fill pos" style="left:50%;width:33.3%"></div></div><span class="div-val">+$200</span></div>
+<div class="div-row num"><span>红海 JEDDAH</span><div class="div-track"><div class="div-fill pos" style="left:66.7%;width:16.7%"></div></div><span class="div-val">+$100~200</span></div>
+<div class="div-row num"><span>泰越</span><div class="div-track"><div class="div-fill pos" style="left:50%;width:8.3%"></div></div><span class="div-val">+$50</span></div>
+<div class="div-row num"><span>印巴</span><div class="div-track"><div class="div-fill neg" style="left:33.3%;width:16.7%"></div></div><span class="div-val">−$100</span></div>
+<div class="div-row num"><span>仁川</span><div class="div-track"><div class="div-fill neg" style="left:33.3%;width:16.7%"></div></div><span class="div-val">−$100</span></div>
+</div>
+<ul class="tight" style="margin-top:12px">
+<li><b>箱源：</b>CMA 普箱继续实施<b>放箱时间限制</b>——提箱时点提前与船公司/堆场确认（已加入顶部订舱清单）。</li>
+<li><b>下周关注（周报）：</b>跟踪热门航线<b>下半月运价宣涨落地</b>情况；年底出货集中，<b>建议提前锁定舱位</b>。</li>
+</ul>
+</div>
+</section>
+<section id="forecast">
+<div class="sec-head"><h2>海运费预测 · 天津出发各航线</h2><span class="datebadge">未来 2–6 周</span><span class="tag">12月14日研判至春节前出货窗口</span></div>
+<div class="takeaway"><b>总览：</b>分化格局——<b>欧地、波斯湾、南美东早订锁舱；美西可等议价防 1月反弹；澳东勿缓订。</b>九航线方向与幅度见下方卡片，细节展开看。</div>
+<details class="fold"><summary>展开详情：总览判断全文</summary><div class="fold-body"><p style="margin:4px 0"><b>总览判断：</b>分化格局、不是普涨——欧地涨、美线跌、波斯湾高位、南美东冲高、近洋（东南亚/日韩）横盘、澳新续跌。未来 2–6 周核心矛盾是 12月14–15日第二轮宣涨＋2027年2月6日春节偏早带来的提前出货，对冲红海复航释放运力与 2027年运力过剩预期。一句话：<b>欧地、波斯湾、南美东早订锁舱；美西可等议价但防 1月反弹；美东横盘偏强；东南亚、日韩指数横盘但分流向紧缺；澳新指数续跌与周报澳东上调并列、澳东勿缓订。</b>本板块已用用户提供的 <b>WK51 市场周报</b>逐航线校准：一致处标注「互证」，不一致处（如澳新、东南亚、日韩）如实并列差异、两边都不改，见各卡「WK51周报校准」行。</p></div></details>
+<details class="fold"><summary>预测边界与口径（展开先读）</summary><div class="fold-body"><div class="warn"><b>边界先说清：</b>表中幅度区间是基于宣涨幅度、近期周涨跌与机构方向性判断的<b>分析推断，非机构预测、非保证</b>（注明出处者除外，如 Xeneta 地中海或破 $7,000/FEU、2027年即期均价或跌约 30%）；当前价为<b>上海/远东指数口径（SCFI、Drewry WCI、Xeneta），非天津成交价</b>；天津本地只有天津航运指数（TCI）分航线涨跌，未查到天津各航线美元成交价与天津—上海价差的可靠公开规律，故不编造。宣涨为参考价，落地程度以订舱确认书为准。WK51 周报为现货市场观察口径，与指数口径时点/样本不同，差异并列呈现、不做调和。</div>
+</div></details>
+<div class="card" style="margin-top:12px">
+<h3 style="margin:0">逐航线预测（当前价为指数口径并标注日期；趋势为未来 2–6 周）</h3>
+<div class="chart" style="margin-top:10px">
+<h3>九航线预测幅度区间图（未来 2–6 周）</h3>
+<p class="legend">横轴 −15% ~ +25%，竖线为 0；红＝区间在涨侧、绿＝跌侧、黄＝跨零。幅度为分析推断（见上方边界），拉美条为南美东区间；与 WK51 周报的差异见各卡校准行</p>
+<div id="fcChart" role="img" aria-label="九航线预测幅度区间图：美西负10%至正5%，美东0至正10%，欧洲0至正15%，地中海正5%至正15%，东南亚负5%至正10%，中东波斯湾0至正20%，澳新负10%至0，日韩负5%至正5%，拉美南美东0至正10%。"></div>
+</div>
+<div class="fc-grid num" id="forecastBody"></div>
+<details class="fold"><summary>展开详情：2027年背景参照（Xeneta / Drewry）</summary><div class="fold-body"><p class="src">*幅度区间为分析推断（见上方边界说明）。背景参照：Xeneta《Ocean Outlook 2027》（2026年11月5日）预测 2027年全球即期运价均值较 2026年三季度跌约 30%、长约跌约 5%，船队增长 6.8% 对需求增长 2.5%–4%，红海复航已释放约 59.9 万 TEU 运力——这是春节后转弱的大背景，不决定春节前 2–6 周方向（<a href="https://www.xeneta.com/news/xeneta-summit-analysts-forecast-ocean-freight-spot-rates-to-fall-30-in-2027-as-red-sea-return-sees-capacity-flooding-back" target="_blank" rel="noopener">Xeneta 报告</a>）。Drewry 12月11日空班跟踪：12月14日–1月17日主干航线计划空班 48/737 航次（7%），跨太平洋占空班 38%、亚欧/地中海仅占 19%——船公司在美线控舱更狠、欧线更倾向满载涨价。</p></div></details>
+</div>
+<div class="grid2" style="margin-top:14px">
+<div class="card">
+<h3>天津本地信号（TCI 第49周，11月30日–12月4日，12月7日发布）</h3>
+<details class="fold"><summary>展开详情：TCI 数据与实操</summary><div class="fold-body"><ul class="tight num">
+<li>TCI 集装箱指数 2,295.91 点（+1.42%，19 条样本航线）；欧洲 +3.97%、西地中海 +7.04%、东地中海 +2.27%、南美东 +5.23% 上涨，美西 −7.20%、美东 −7.37%、中南美 −4.48% 下跌（<a href="https://jetway-supplychain.com/news/382.html" target="_blank" rel="noopener">天津航运指数报道</a>）</li>
+<li>与上海口径方向一致，但天津美线跌幅明显大于上海、欧地涨幅小于上海——提示天津美线舱位更松，欧地直航舱位紧但涨价传导滞后约一周（样本周差异亦可能解释部分差距）</li>
+<li>船期个案（非规律）：公开船期显示同一航次天津—洛杉矶约 22 天、上海—洛杉矶约 16 天（12月15日开航航次），天津挂靠靠前、航程更长，春节前抢运时天津货需比上海货更早截关；此为单航次样本</li>
+<li>实操：以 TCI 涨跌校准上海指数方向，以船公司天津实际开舱价为准；天津—上海价差无可靠公开数据，不给数字</li>
+</ul>
+</div></details>
+</div>
+<div class="card">
+<h3>订舱时机建议（基于公开分析，非保证）</h3>
+<details class="fold"><summary>展开详情：逐航线订舱时机</summary><div class="fold-body"><ul class="tight">
+<li data-routes="eu"><b>欧地/地中海：</b>12月下半月先锁舱后议价，报价有效期尽量覆盖 12月15日宣涨；长约客户确认 PSS 是否含在合约内、按装船日还是价格计算日判定</li>
+<li data-routes="me"><b>波斯湾：</b>斋月货 12月内订舱、1月中旬前离港；报价分项列明紧急附加费、陆桥费与卸港（杰贝阿里 vs 豪尔费坎/塞拉莱＋陆桥），预留跳涨/跳水双向调价条款</li>
+<li data-routes="usw"><b>美西：</b>不急货可等 12月下旬议价窗口（宣涨落地存疑），但须在 1月春节前出货潮与 1月9–10日政策窗口前完成订舱，避免双重抢运</li>
+<li data-routes="use"><b>美东：</b>横盘偏强，早订锁定巴拿马吃水收紧（12月27日）前的舱位；重货注意吃水限制下的限重</li>
+<li data-routes="latam"><b>南美东：</b>按装船日倒排附加费台阶，12月18日新线舱位可作议价筹码；中南美/南美西可缓</li>
+<li data-routes="sea jk"><b>东南亚/日韩：</b>指数横盘但 WK51 周报报新马/印尼紧缺、釜山/光阳爆仓托班 5 天以上——这些流向提前订舱（釜山/光阳提前约 2 周），其余优先锁船期（日本 12月29日–1月3日年末停工、春节窗口前移）；仁川下行可议价</li>
+<li data-routes="anz"><b>澳新：</b>指数口径续跌与 WK51 周报澳东上调 $200/400 并列（见澳新卡校准行）——澳东先按上调核实、视舱位提前锁舱，不按续跌缓订；西澳/新西兰分港确认后再决定是否缓订议价</li>
+<li data-routes="usw use eu me sea anz jk latam"><b>全航线：</b>准班率极低（Xeneta 12月：远东—北欧约 6.4%、北美约 19.6%），交期承诺须加缓冲；所有宣涨以订舱确认书为准</li>
+</ul>
+</div></details>
+</div>
+</div>
+
+<div class="card chart">
+<h3>图表：天津 TCI 与上海 SCFI 涨跌对照</h3>
+<p class="legend">天津 TCI 为第49周（2026年11月30日–12月4日）、上海 SCFI 为 12月11日，<b>周次不同、只比方向不比大小</b>；中线为 0，右红＝涨、左绿＝跌。地中海天津条为西地中海 +7.04%（东地中海 +2.27%），南美上海条为 SCFI 南美 +16.27%、天津条为南美东 +5.23%</p>
+<div role="img" aria-label="天津TCI与上海SCFI涨跌对照条形图：欧洲天津涨3.97%、上海涨15.85%；地中海天津西地中海涨7.04%、上海涨9.48%；美西天津跌7.20%、上海跌3.15%；美东天津跌7.37%、上海涨0.23%；南美东天津涨5.23%、上海南美涨16.27%。两者周次不同。">
+<div class="div-row num"><span>欧洲·天津</span><div class="div-track"><div class="div-fill alt" style="left:50%;width:11.7%"></div></div><span class="div-val">+3.97%</span></div>
+<div class="div-row num"><span>欧洲·上海</span><div class="div-track"><div class="div-fill pos" style="left:50%;width:46.6%"></div></div><span class="div-val">+15.85%</span></div>
+<div class="div-row num"><span>地中海·天津</span><div class="div-track"><div class="div-fill alt" style="left:50%;width:20.7%"></div></div><span class="div-val">+7.04%</span></div>
+<div class="div-row num"><span>地中海·上海</span><div class="div-track"><div class="div-fill pos" style="left:50%;width:27.9%"></div></div><span class="div-val">+9.48%</span></div>
+<div class="div-row num"><span>美西·天津</span><div class="div-track"><div class="div-fill neg" style="left:28.8%;width:21.2%"></div></div><span class="div-val">−7.20%</span></div>
+<div class="div-row num"><span>美西·上海</span><div class="div-track"><div class="div-fill neg" style="left:40.7%;width:9.3%"></div></div><span class="div-val">−3.15%</span></div>
+<div class="div-row num"><span>美东·天津</span><div class="div-track"><div class="div-fill neg" style="left:28.3%;width:21.7%"></div></div><span class="div-val">−7.37%</span></div>
+<div class="div-row num"><span>美东·上海</span><div class="div-track"><div class="div-fill pos" style="left:50%;width:0.7%"></div></div><span class="div-val">+0.23%</span></div>
+<div class="div-row num"><span>南美东·天津</span><div class="div-track"><div class="div-fill alt" style="left:50%;width:15.4%"></div></div><span class="div-val">+5.23%</span></div>
+<div class="div-row num"><span>南美·上海</span><div class="div-track"><div class="div-fill pos" style="left:50%;width:47.9%"></div></div><span class="div-val">+16.27%</span></div>
+</div>
+<p class="src">读图：欧地、南美方向一致（天津涨幅小于上海）；美线天津跌幅明显大于上海，美东甚至方向相反——与上方「天津美线舱位更松、欧地涨价传导滞后」的判断一致，样本周差异亦可能解释部分差距。</p>
+</div>
+<details class="fold"><summary>展开详情：预测来源</summary><div class="fold-body"><p class="src" style="margin-top:10px">预测来源（2026年12月14日读取）：SCFI/CCFI 12月11日经<a href="https://www.ctee.com.tw/news/20261214700619-430503" target="_blank" rel="noopener">工商时报</a>、<a href="https://news.cnyes.com/news/id/6690849?utm_source=pnn&utm_medium=referral" target="_blank" rel="noopener">钜亨网</a>、<a href="https://www.163.com/dy/article/LDV1F77305568W0A.html" target="_blank" rel="noopener">网易转引</a>；Drewry WCI 12月10日经<a href="https://www.hellenicshippingnews.com/drewry-world-container-index-slightly-higher-last-week/" target="_blank" rel="noopener">Hellenic Shipping News</a>；Xeneta 12月11日周报经<a href="https://www.ajot.com/news/xeneta-weekly-ocean-container-shipping-market-update-december-11-2026" target="_blank" rel="noopener">AJOT</a>；宣涨汇总<a href="https://theloadstar.com/container-spot-rates-set-to-rise-as-carriers-launch-peak-season-surcharges/" target="_blank" rel="noopener">The Loadstar</a>；巴拿马吃水<a href="https://canalagent.com/panama/alerts/a-44-2026-neopanamax-locks-maximum-draft-reduced" target="_blank" rel="noopener">ACP 通告转引</a>。WK51 市场周报由用户 2026年12月14日提供（每周提供，最新一期 WK51），校准标注见各预测卡。完整来源见页尾。</p>
+</div></details>
+</section>
+<section id="schedule">
+<div class="sec-head"><h2>船期与舱位</h2><span class="datebadge">空班 12月11日</span><span class="datebadge stale">准班率 10月</span><span class="tag">Drewry 空班追踪 · Sea-Intelligence</span></div>
+<div class="takeaway"><b>一句话：</b>舱位不是全面紧张，而是「欧地紧、美线松、船期普遍不可靠」——交期承诺留缓冲，空班航次逐班确认。天津港汇总与订舱清单见<a href="#tianjin">顶部</a>。</div>
+<div class="grid2">
+<div class="card" data-routes="eu usw use">
+<div class="bigstat num">
+<div class="b"><div class="v" style="color:var(--up)">7%</div><div class="k">未来五周空班率（48/737 班）<br>12月14日–1月17日</div></div>
+<div class="b"><div class="v">93%</div><div class="k">按计划开航</div></div>
+<div class="b"><div class="v">5%→7%</div><div class="k">较上期口径（37/723）<br>空班在加码</div></div>
+</div>
+<details class="fold"><summary>展开详情：空班构成图与周报舱位印证</summary><div class="fold-body"><p style="font-size:14.5px;margin:12px 0 0">取消构成：跨大西洋西行占 44%、跨太东行 38%、亚—北欧/地中海 19%（三项经四舍五入，合计 101%，为取整所致）。下周空班：亚欧 2 班（本周 1 班），跨太 6 班（与本周持平，Drewry 12月10日）。</p>
+<div class="chart">
+<h3>空班构成图（取消航次占比）</h3>
+<p class="legend">Drewry 12月11日；三项经四舍五入合计 101%，条宽按占比归一化显示，颜色仅区分航线、不代表风险</p>
+<div class="stack num" role="img" aria-label="空班构成堆叠条：跨大西洋西行占44%，跨太平洋东行占38%，亚欧地中海占19%，三项四舍五入合计101%。"><span class="s1" style="width:43.6%">44%</span><span class="s2" style="width:37.6%">38%</span><span class="s3" style="width:18.8%">19%</span></div>
+<p class="legend">■ 跨大西洋西行 44%　■ 跨太平洋东行 38%　■ 亚—北欧/地中海 19%</p>
+<div role="img" aria-label="空班率走势条形图：上期口径5%，本期7%，空班在加码。">
+<div class="bar-row num"><span>空班率·上期</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><span class="bar-val">5%</span></div>
+<div class="bar-row num"><span>空班率·本期</span><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><span class="bar-val">7%</span></div>
+</div>
+<p class="src">WK51 周报舱位印证：欧基 OA 联盟接近爆仓、MSK AE3 空班、MSC 排队审批，中东 CMA 爆仓，釜山/光阳爆仓托班 5 天以上——细节见<a href="#weekly">市场周报 WK51 板块</a>。</p>
+</div>
+</div></details>
+</div>
+<div class="card" data-routes="usw use eu me sea anz jk latam">
+<div class="bigstat num">
+<div class="b"><div class="v" style="color:var(--up)">46.6%</div><div class="k">全球准班率（10月）<br>2022年9月以来最低</div></div>
+<div class="b"><div class="v">6.34 天</div><div class="k">晚到船平均延误</div></div>
+</div>
+<details class="fold"><summary>展开详情：准班率口径说明</summary><div class="fold-body"><p style="font-size:14.5px;margin:12px 0 0">来源：Sea-Intelligence 11月27日报告，经行业周报转引。10月为最新可得，不要当作本月水平。宁波、上海因集中到港出现跳港，拉美线较明显（Kuehne+Nagel 12月2–8日周报）。</p>
+</div></details>
+</div>
+</div>
+</section>
+<section id="ports">
+<div class="sec-head"><h2>港口</h2><span class="datebadge stale">周报 12月2–8日</span><span class="tag">Kuehne+Nagel 周报 · 天津 AIS 12月12日（非官方）</span></div>
+<div class="takeaway"><b>一句话：</b>天津港已汇总到<a href="#tianjin">顶部</a>；这里看其他港口——瓶颈在上海中转与欧美目的港内陆段，门到门时效把目的港堆存单列。</div>
+<div class="grid2">
+<div class="card" data-routes="usw use eu me sea anz jk latam">
+<h3>国内其他港口（12月2–8日周报）</h3>
+<details class="fold"><summary>展开详情：上海 / 宁波 / 青岛</summary><div class="fold-body"><ul class="tight num">
+<li>上海：等待 2.06 天；外高桥 WGQ2 岸线改造减少约 150 米泊位</li>
+<li>宁波：等待 1.46 天；疏浚维护中</li>
+<li>青岛：等待 1.61 天；5 天强风停工约 35 小时</li>
+</ul>
+<p class="src">天津港船况、等待与出货影响见<a href="#tianjin">顶部汇总</a>。</p>
+</div></details>
+</div>
+<div class="card" data-routes="eu usw use">
+<h3>等待天数对比（含天津，口径逐项标注）</h3>
+<div role="img" aria-label="港口等待天数条形图：伦敦门户4.00天最长，鹿特丹2.08，上海2.06，青岛1.61，宁波1.46，洛杉矶长滩1.13，汉堡1.08，天津中位等待0.37天最短。除天津为Portcast中位等待外，其余为Kuehne+Nagel 7日平均等待，口径不同，仅作量级参考。">
+<div class="bar-row num"><span>伦敦门户</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-val">4.00</span></div>
+<div class="bar-row num"><span>鹿特丹</span><div class="bar-track"><div class="bar-fill" style="width:52%"></div></div><span class="bar-val">2.08</span></div>
+<div class="bar-row num"><span>上海</span><div class="bar-track"><div class="bar-fill" style="width:52%"></div></div><span class="bar-val">2.06</span></div>
+<div class="bar-row num"><span>青岛</span><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><span class="bar-val">1.61</span></div>
+<div class="bar-row num"><span>宁波</span><div class="bar-track"><div class="bar-fill" style="width:37%"></div></div><span class="bar-val">1.46</span></div>
+<div class="bar-row num"><span>洛杉矶/长滩</span><div class="bar-track"><div class="bar-fill" style="width:28%"></div></div><span class="bar-val">1.13</span></div>
+<div class="bar-row num"><span>汉堡</span><div class="bar-track"><div class="bar-fill" style="width:27%"></div></div><span class="bar-val">1.08</span></div>
+<div class="bar-row num"><span><b>天津*</b></span><div class="bar-track"><div class="bar-fill tjbar" style="width:9%"></div></div><span class="bar-val">0.37</span></div>
+</div>
+<details class="fold"><summary>展开详情：等待口径与目的港动态</summary><div class="fold-body"><p class="src">口径：除天津外为 Kuehne+Nagel 12月2–8日 7日平均等待；*天津为 Portcast 11月29日–12月5日<b>中位</b>等待，统计口径与时段都不同，只作量级参考、不能当同口径排名。条形长度即等待天数，颜色统一、不代表风险分级，天津以深色标出。</p>
+<p class="src">鹿特丹 12月6日氢气管道火灾后逐步恢复，驳船/支线延误 24–72 小时；汉堡 CTH 堆场 98%；洛杉矶/长滩铁路堆存约 11/12 天，南加洪水扰动 I-710 集卡。</p>
+</div></details>
+</div>
+</div>
+</section>
+<section id="risk">
+<div class="sec-head"><h2>航线风险</h2><span class="tag">UKMTO / Reuters 12月14日 / 信德海事 / ACP 转引</span></div>
+<div class="takeaway"><b>统一分级：</b>高＝通航严重受限/有袭击报告；中高＝已定档的运力或时效冲击；中＝趋势性变化、需逐航次确认。对天津出货的影响汇总在<a href="#tianjin">顶部天津港板块</a>。</div>
+<div class="grid3">
+<div class="risk" data-routes="me">
+<h3>霍尔木兹海峡 <span class="level high">风险：高</span></h3>
+<p>12月11日一艘出峡油轮在阿曼 Khasab 东北约 15 海里被不明投射物击中，船员安全（UKMTO 240-26 号警告）；12月14日凌晨又有油轮在 Limah 东北约 11 海里被击中起火的报告。</p>
+<p class="disputed">⚠️ 伊朗称 12月13日 5 艘油轮触雷起火，美军中央司令部否认有船被击中——<b>双方说法冲突，未获独立证实</b>（Reuters 12月14日）。</p>
+<details class="fold"><summary>展开详情：战争险口径与价格信号</summary><div class="fold-body"><p>战争险费率多源报 <b>3.5%–10%，为船体价值口径</b>（12月初，行业转引、未核一手保单）——<b>不是货值口径、不能直接套到集装箱货值上报价</b>，货运战争险须向保险公司/船公司另询。集装箱价格信号：SCFI 波斯湾 7,325 美元/TEU（涨 5.2%，12月11日）。油价跌不等于航运恢复正常。</p>
+</div></details>
+</div>
+<div class="risk" data-routes="eu">
+<h3>红海 / 苏伊士 <span class="level mid">风险：中（复航中）</span></h3>
+<p>Gemini 三条亚欧线分批复航：Mary Maersk 12月4日自宁波首航，Alette Maersk 12月20日自上海、Damietta Express 2027年1月14日自上海切换；赫伯罗特预计 2027年一季度全面恢复、释放约 10 艘绕航占用船舶（<a href="https://www.wbx-sh.com/site/event_news_detail/992" target="_blank" rel="noopener">信德海事转引 12月9日</a>）。</p>
+<details class="fold"><summary>展开详情：复航运力占比与拥堵提示</summary><div class="fold-body"><p>Sea-Intelligence 预计 2027年1月底亚欧约 80% 运力经苏伊士、12月亚—地中海约 90%。Drewry 提示苏伊士与好望角到港重叠将加剧欧洲拥堵。</p>
+</div></details>
+</div>
+<div class="risk" data-routes="use">
+<h3>巴拿马运河 <span class="level midhigh">风险：中高（已定档）</span></h3>
+<p class="num">ACP 宣布 <b>12月27日起</b>新巴拿马型船闸最大吃水 15.24→14.94 米（50→49 英尺），日通航暂维持 34 艘；11月降雨仅 75 毫米、为历史同期最低（<a href="https://finance.sina.com.cn/roll/2026-12-05/doc-inkcanys8050734.shtml" target="_blank" rel="noopener">12月5日报道</a>）。</p>
+<details class="fold"><summary>展开详情：减载估算</summary><div class="fold-body"><p>吃水减 1 英尺约减载 350 TEU（行业估算）。</p>
+</div></details>
+</div>
+</div>
+</section>
+<section id="policy">
+<div class="sec-head"><h2>政策</h2><span class="datebadge">汇总 12月11日</span><span class="tag">Seatrade / Logistics Plus 汇总 · 海关公告解读</span></div>
+<div class="takeaway"><b>一句话：</b>无当日生效的全面加税；1月5–10日是政策密集窗口，美线货尽量在窗口前完成出运/清关，报关合规从元旦起按新规留痕。条目后标注来源层级，执行前以官方原文为准。</div>
+<div class="card">
+<div class="conv" style="margin:0 0 10px">
+<label for="cargoFilter">按货种/方向筛选：</label>
+<select id="cargoFilter">
+<option value="all" selected>全部政策</option>
+<option value="us">对美出口</option>
+<option value="eu">对欧/涉俄</option>
+<option value="asean">东盟方向</option>
+<option value="customs">报关合规</option>
+<option value="specific">特定货种（多晶硅/化妆品）</option>
+</select>
+<span class="src" id="cargoCount" aria-live="polite"></span>
+</div>
+<ul class="tl" id="policyList">
+<li data-tags="us specific" data-routes="usw use"><span class="date">已生效</span><p><span class="ptag">对美</span><span class="ptag">多晶硅</span>美国 12月4日起多晶硅及衍生物 232 措施：15% 从价关税＋最低进口价格机制。<span class="src">来源：12月11日行业汇总转引</span></p></li>
+<li data-tags="asean" data-routes="sea"><span class="date">已生效</span><p><span class="ptag">东盟</span>中国—东盟自贸区 3.0 升级议定书 12月1日生效（规则升级、不新增关税减让）。<span class="src">来源：12月新规盘点转引</span></p></li>
+<li data-tags="specific customs" data-routes="usw use eu me sea anz jk latam"><span class="date">已生效</span><p><span class="ptag">化妆品</span><span class="ptag">报关</span>海关总署第284号令化妆品检验检疫简化 12月1日施行。<span class="src">来源：12月新规盘点转引，适用口径以海关原文为准</span></p></li>
+<li data-tags="eu" data-routes="eu"><span class="date">待确认</span><p><span class="ptag">对欧/涉俄</span>欧盟成员国大使 12月11日批准第22轮对俄制裁（影子船队等），原定 12月14日外长正式表决，表决结果待确认。<span class="src">来源：12月11日行业汇总转引</span></p></li>
+<li data-tags="customs" data-routes="usw use eu me sea anz jk latam"><span class="date">2027年1月1日</span><p><span class="ptag">报关合规</span>海关总署第167/168号公告施行，报关企业合理审查与信用管理收紧——<b>买单出口合规风险上升，天津货代提前自查委托关系留痕</b>（适用口径以海关原文为准）。<span class="src">来源：12月新规盘点转引</span></p></li>
+<li data-tags="us" data-routes="usw use"><span class="date">2027年1月5日</span><p><span class="ptag">对美</span>美国新一轮 301 关税提案书面意见截止（11月25日提出，涉 14 个经济体，中国拟 20%、保留升至 40%，<b>尚未生效</b>）；听证 1月25日开始。<span class="src">来源：<a href="https://www.seatrade-maritime.com/regulations/us-tariffs-outlast-presidents" target="_blank" rel="noopener">Seatrade 汇总</a></span></p></li>
+<li data-tags="us" data-routes="usw use"><span class="date">2027年1月9–10日</span><p><span class="ptag">对美</span>美国对华 301 港口费暂停、178 项产品排除延期至 1月9日；中国 24% 对美附加关税暂停至 1月10日（保留 10% 基准）。停火是否延长各方说法不一，未见双方共同确认文本。<span class="src">来源：Seatrade 汇总转引</span></p></li>
+</ul>
+</div>
+</section>
+<section id="cost">
+<div class="sec-head"><h2>成本面 · 汇率</h2><span class="datebadge">中间价 12月14日</span><span class="tag">中间价经快讯转引 · 油价 Reuters</span></div>
+<div class="takeaway"><b>一句话：</b>油价跌利好远期 BAF 谈判但救不了 12月账单；美元运费收入换汇窗口仍在，欧元/英镑收款注意中间价分化。</div>
+<div class="fx-grid num" id="fxGrid"></div>
+<details class="fold"><summary>展开详情：汇率 / 油价走势与图表</summary><div class="fold-body"><div class="trend trend2 num" aria-label="汇率与油价两期走势">
+<div class="tr"><div class="nm">汇率走势（中间价，上期→本期）</div><div class="pts">美元 6.7088 → <b>6.7057</b>（人民币调升31基点）· 欧元 7.2244 → <b>7.2204</b>（调升40）· 英镑 8.6445 → <b>8.6496</b>（调贬51）· 100日元 4.1508 → <b>4.1500</b>（调升8）。上期值由当日调升/调贬基点反推；更长走势待每日更新累积，不画单日冒充趋势。</div></div>
+<div class="tr"><div class="nm">油价走势（布伦特）</div><div class="pts">上周累计跌 7.5%（上周初约 $91.9/桶，按跌幅反推）→ 12月11日收 <b>$84.77</b> → 12月14日早盘 <b>$85.01</b>（涨0.3%），大跌后弱反弹。燃油现货跟跌、12月附加费未下调，见下。</div></div>
+</div>
+
+<div class="mini-grid">
+<div class="card chart" style="margin-top:0">
+<h3>汇率中间价变动图（12月14日）</h3>
+<p class="legend">单位：基点。中线为 0，左绿＝人民币调升、右红＝人民币调贬；上期→本期两点口径，数值见条端</p>
+<div role="img" aria-label="汇率中间价变动条形图：欧元人民币调升40基点，美元调升31基点，100日元调升8基点，英镑人民币调贬51基点。">
+<div class="div-row num"><span>欧元</span><div class="div-track"><div class="div-fill neg" style="left:10%;width:40%"></div></div><span class="div-val">调升 40</span></div>
+<div class="div-row num"><span>美元</span><div class="div-track"><div class="div-fill neg" style="left:19%;width:31%"></div></div><span class="div-val">调升 31</span></div>
+<div class="div-row num"><span>100日元</span><div class="div-track"><div class="div-fill neg" style="left:42%;width:8%"></div></div><span class="div-val">调升 8</span></div>
+<div class="div-row num"><span>英镑</span><div class="div-track"><div class="div-fill pos" style="left:50%;width:50%"></div></div><span class="div-val">调贬 51</span></div>
+</div>
+</div>
+<div class="card chart" style="margin-top:0">
+<h3>布伦特油价走势小图（美元/桶）</h3>
+<p class="legend">仅三个可核对点位：上周初约 91.9（按上周累计跌 7.5% 反推）、12月11日收 84.77、12月14日早盘 85.01（Reuters）；不画更长曲线冒充趋势</p>
+<svg class="mini num" viewBox="0 0 320 118" role="img" aria-label="布伦特油价三点走势图：上周初约91.9美元每桶，12月11日收84.77，12月14日早盘85.01，大跌后弱反弹。">
+<line class="axis" x1="28" y1="96" x2="300" y2="96"/>
+<polyline class="line" points="52,26 176,82 288,80"/>
+<circle cx="52" cy="26" r="4"/><circle cx="176" cy="82" r="4"/><circle cx="288" cy="80" r="4"/>
+<text x="52" y="14" text-anchor="middle">约 91.9</text>
+<text x="176" y="70" text-anchor="middle">84.77</text>
+<text x="288" y="68" text-anchor="middle">85.01</text>
+<text x="52" y="112" text-anchor="middle">上周初*</text>
+<text x="176" y="112" text-anchor="middle">12月11日收</text>
+<text x="288" y="112" text-anchor="middle">12月14日早盘</text>
+</svg>
+<p class="src">*上周初为反推约数，非官方收盘价。</p>
+</div>
+</div>
+</div></details>
+<div class="card" style="margin-top:14px">
+<b>汇率换算（双向）</b> <span class="src">按 12月14日中间价估算，可填银行价差；结汇以银行现汇价为准</span>
+<div class="conv num">
+<input id="amt" type="number" inputmode="decimal" placeholder="输入金额" min="0" step="any" aria-label="金额">
+<select id="cur" aria-label="币种">
+<option value="USD" selected>美元 USD</option>
+<option value="EUR">欧元 EUR</option>
+<option value="GBP">英镑 GBP</option>
+<option value="JPY">日元 JPY</option>
+</select>
+<button id="dirBtn" type="button" aria-label="切换换算方向" title="切换方向">⇄</button>
+<label for="spread">银行价差 %（按不利方向计）</label>
+<input id="spread" class="spread" type="number" inputmode="decimal" value="0" min="0" max="20" step="0.1" aria-label="银行价差百分比">
+<span aria-hidden="true">≈</span>
+<div class="out"><span id="convOut">—</span><small id="convNote">输入金额后自动换算；方向：外币 → 人民币</small></div>
+<span class="err" id="convErr" role="alert"></span>
+</div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="chipbtn" type="button" id="chipUsw">填入美西一柜 $5,899</button>
+<button class="chipbtn" type="button" id="chipEu">填入欧洲一柜 $4,707</button>
+</div>
+<p class="src" style="margin-top:10px">上周五在岸收 6.6829、离岸 6.6841，强于中间价；美元指数上周五约 105.5、周线七连阳，年末结汇托底人民币（FXStreet 引路透测算 12月14日）。</p>
+</div>
+<div class="card" style="margin-top:14px">
+<b>运费全包试算（基本运费＋附加费＋汇率）</b> <span class="src">美元计价、按 12月14日美元中间价 6.7057 换算，并同步使用上方银行价差；附加费先确认是否已含燃油/碳/运河/PSS，避免重复计</span>
+<div class="allin num">
+<div><label for="baseFare">基本运费（美元/箱）</label><input id="baseFare" aria-label="基本运费（美元/箱）" type="number" inputmode="decimal" min="0" step="any" placeholder="如 4707"></div>
+<div><label for="surcharge">附加费合计（美元/箱）</label><input id="surcharge" aria-label="附加费合计（美元/箱）" type="number" inputmode="decimal" min="0" step="any" placeholder="如 304"></div>
+<div><label for="boxes">箱数</label><input id="boxes" aria-label="箱数" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+</div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="chipbtn" type="button" id="allinUsw">基本运费填美西指数价 $5,899 示例</button>
+<button class="chipbtn" type="button" id="allinEu">基本运费填欧洲指数价 $4,707 示例</button>
+</div>
+<div class="allin-out num" aria-live="polite"><span id="allinOut">填入基本运费后自动试算</span><small id="allinNote">指数价仅作示例，不等于天津成交价；全包价以船公司当日报价与附加费口径为准</small></div>
+</div>
+<details class="fold"><summary>展开详情：油价与燃油附加费</summary><div class="fold-body"><div class="grid2" style="margin-top:14px">
+<div class="card">
+<h3>油价与燃油 <span class="datebadge">12月14日早盘</span></h3>
+<ul class="tight num">
+<li>布伦特期货 85.01 美元/桶（涨 0.3%），上周累计跌 7.5%（<a href="https://www.reuters.com/world/china/global-markets-global-markets-2026-12-14/" target="_blank" rel="noopener">Reuters</a>）；12月11日收 84.77 美元、约跌 6%。盘中各源 85.0–85.6 美元差异属时点/合约差异</li>
+<li>新加坡 VLSFO 12月11日评估 780.5–796 美元/吨（各机构口径不一），较前日跌约 17–42 美元；舟山 VLSFO 当日跌幅居亚洲主要加油港前列，具体价为订阅数据（<a href="https://shipandbunker.com/" target="_blank" rel="noopener">Ship &amp; Bunker 首页</a>，非当日价直达）</li>
+</ul>
+</div>
+<div class="card">
+<h3>燃油附加费</h3>
+<ul class="tight num">
+<li>MSC 12月 FAK 内含全球燃油附加费 304 美元/TEU、ECA 15–52 美元/TEU</li>
+<li>2027年一季度 BAF 仍可能上调（行业周报判断）</li>
+</ul>
+</div>
+</div>
+</div></details>
+</section>
+<section id="calendar">
+<div class="sec-head"><h2>关键日期日历</h2><span class="tag">倒计时以 2026年12月14日为基准</span></div>
+
+<div class="takeaway"><b>最近三件：</b>今日马士基 PSS 生效 · 明日 MSC FAK 上调 · 12月18日南美东新线首航。</div>
+<details class="fold"><summary>展开详情：关键日期倒计时图</summary><div class="fold-body"><div class="card chart" style="margin:0 0 14px">
+<h3>关键日期倒计时图</h3>
+<p class="legend">以本期 2026年12月14日为基准，条长＝距今天数（最长 54 天为满格）；事件详情见下方日历卡</p>
+<div role="img" aria-label="关键日期倒计时条形图：MSC FAK上调1天后，南美东新线首航4天后，苏伊士切换与TSL红海加挂6天后，巴拿马吃水下调13天后，日本物流停工15天后起，海关新规18天后，政策窗口22天后起，Damietta切换苏伊士31天后，301听证42天后，春节54天后。">
+<div class="bar-row num"><span>MSC FAK</span><div class="bar-track"><div class="bar-fill" style="width:2%"></div></div><span class="bar-val">1 天后</span></div>
+<div class="bar-row num"><span>南美东新线</span><div class="bar-track"><div class="bar-fill" style="width:7%"></div></div><span class="bar-val">4 天后</span></div>
+<div class="bar-row num"><span>苏伊士切换</span><div class="bar-track"><div class="bar-fill" style="width:11%"></div></div><span class="bar-val">6 天后</span></div>
+<div class="bar-row num"><span>巴拿马减吃水</span><div class="bar-track"><div class="bar-fill" style="width:24%"></div></div><span class="bar-val">13 天后</span></div>
+<div class="bar-row num"><span>日本物流停工</span><div class="bar-track"><div class="bar-fill" style="width:28%"></div></div><span class="bar-val">15 天后起</span></div>
+<div class="bar-row num"><span>海关新规</span><div class="bar-track"><div class="bar-fill" style="width:33%"></div></div><span class="bar-val">18 天后</span></div>
+<div class="bar-row num"><span>政策窗口</span><div class="bar-track"><div class="bar-fill" style="width:41%"></div></div><span class="bar-val">22 天后起</span></div>
+<div class="bar-row num"><span>Damietta切换</span><div class="bar-track"><div class="bar-fill" style="width:57%"></div></div><span class="bar-val">31 天后</span></div>
+<div class="bar-row num"><span>301听证</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span class="bar-val">42 天后</span></div>
+<div class="bar-row num"><span>春节</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-val">54 天后</span></div>
+</div>
+</div>
+</div></details>
+<div class="cal">
+<div class="ev" data-routes="eu"><span class="d">2026年12月14日</span><span class="cd">今日</span><p>马士基 PSS 上调生效；达飞亚洲→北欧 PSS 起；欧盟对俄制裁表决；法国拖轮罢工谈判</p></div>
+<div class="ev" data-routes="eu usw use"><span class="d">2026年12月15日</span><span class="cd">1 天后</span><p>MSC 等 FAK 上调；货代口径参考价窗口；法国拖轮无限期罢工通知生效日（视谈判）</p></div>
+<div class="ev" data-routes="latam"><span class="d">2026年12月18日</span><span class="cd">4 天后</span><p>南美东新线首航（报道），新增运力或缓和南美东涨势</p></div>
+</div>
+<details class="fold"><summary>展开详情：其余关键日期（12月20日起至春节）</summary><div class="fold-body"><div class="cal">
+<div class="ev" data-routes="eu"><span class="d">2026年12月20日</span><span class="cd">6 天后</span><p>Alette Maersk 自上海切换苏伊士航线（Gemini 复航第二批）；TSL 红海加挂直航（WK51周报）</p></div>
+<div class="ev" data-routes="use"><span class="d">2026年12月27日</span><span class="cd">13 天后</span><p>巴拿马新船闸吃水 50→49 英尺，约减载 350 TEU/船</p></div>
+<div class="ev" data-routes="jk"><span class="d">2026年12月29日–2027年1月3日</span><span class="cd">15 天后起</span><p>日本物流年末停工（报道），日韩线优先锁船期</p></div>
+<div class="ev" data-routes="usw use eu me sea anz jk latam"><span class="d">2027年1月1日</span><span class="cd">18 天后</span><p>海关总署第167/168号公告施行，报关合规收紧</p></div>
+<div class="ev" data-routes="usw use"><span class="d">2027年1月5日 / 1月9–10日</span><span class="cd">22 天后起</span><p>美国 301 提案意见截止；港口费暂停与关税停火到期窗口</p></div>
+<div class="ev" data-routes="eu"><span class="d">2027年1月14日</span><span class="cd">31 天后</span><p>Damietta Express 自上海切换苏伊士（2027年）</p></div>
+<div class="ev" data-routes="usw use"><span class="d">2027年1月25日</span><span class="cd">42 天后</span><p>美国新一轮 301 关税听证开始</p></div>
+<div class="ev" data-routes="usw use eu me sea anz jk latam"><span class="d">2027年2月6日春节 / 2月8日斋月（预期）</span><span class="cd">54 天后起</span><p>春节与斋月同周（放假安排以官方公布为准）；1月中下旬为春节前最后出货窗口，海湾/东南亚斋月备货须1月中旬前离港</p></div>
+<div class="ev" data-routes="eu"><span class="d">2027年一季度</span><span class="cd">约 1–3 个月后</span><p>赫伯罗特预计苏伊士全面复航；BAF 仍可能上调（行业判断）</p></div>
+</div></div></details>
+</section>
+<section id="news">
+<div class="sec-head"><h2>行业大事</h2><span class="tag">Maritime Executive / Ports Europe / 信德海事 / Seatrade</span></div>
+<div class="takeaway"><b>一句话：</b>本周变量不在并购而在罢工与网络袭击——法港、南非货提前备替代港方案。</div>
+<div class="card">
+<ul class="tl">
+<li data-routes="eu"><span class="date">2026年12月15日?</span><p><b>法国拖轮罢工可能复罢：</b>16 港拖轮 12月2–8日罢工后暂停，工会已递交 12月15日起无限期罢工通知，取决于 12月14日布鲁塞尔会议结果；罢工期间 Fos 外约 20 船等泊、勒阿弗尔挂靠取消（<a href="https://www.portseurope.com/french-tug-crews-suspend-port-strike-with-national-notice-set-for-15-december/" target="_blank" rel="noopener">Ports Europe</a>）。</p></li>
+<li data-routes="usw use eu me sea anz jk latam"><span class="date">进行中</span><p><b>南非码头网络袭击：</b>Transnet 5 座集装箱码头 12月4日遭网络袭击、12月6日宣布不可抗力，截至 12月11日仍未完全解除，南非线订舱预留延误。<span class="src">来源：行业周报转引，截至 12月11日</span></p></li>
+</ul>
+<details class="fold"><summary>展开详情：事故与运力投资</summary><div class="fold-body"><ul class="tl">
+<li data-routes="eu"><span class="date">2026年12月13日</span><p><b>事故：</b>集装箱船 Ambition 在西斯海尔德河搁浅后脱浅（驶往安特卫普）。霍尔木兹油轮遇袭见航线风险板块。<span class="src">来源：行业报道转引</span></p></li>
+<li data-routes="usw use eu me sea anz jk latam"><span class="date">运力投资</span><p><b>OOCL</b> 宣布 27 艘船、约 24.06 万 TEU 订造＋长租计划（2028–2030 交付，约 42 亿美元，<a href="https://www.seatrade-maritime.com/containers/oocl-commits-over-4bn-to-27-container-ships" target="_blank" rel="noopener">Seatrade 12月11日</a>）；巴拿马运河两座新中转码头（约 26 亿美元）入围方为 MSC、马士基、达飞旗下码头公司。<span class="src">后者为行业报道转引</span></p></li>
+</ul></div></details>
+
+</div>
+</section>
+<section id="overview">
+<div class="sec-head"><h2>数据新鲜度与存档</h2><span class="tag">低时效参考，默认收起</span></div>
+<details class="fold"><summary>展开详情：关键指标 · 新鲜度 · 较上期与往期存档</summary><div class="fold-body"><div class="kpis num" id="kpis"></div>
+<div class="fresh" aria-label="各板块数据新鲜度">
+<span>数据新鲜度：</span>
+<span>运价指数 <b>12月11日</b></span><span>Drewry <b>12月10–11日</b></span>
+<span>港口周报 <b>12月2–8日</b></span><span>天津 AIS <b>12月12日</b></span>
+<span>准班率 <b>10月（最新可得）</b></span><span>市场周报 <b>WK51（用户每周提供）</b></span><span>汇率/油价 <b>12月14日</b></span>
+</div>
+<p class="src kpi-src">指标来源：SCFI/CCFI 12月11日经<a href="https://news.cnyes.com/news/id/6690849?utm_source=pnn&utm_medium=referral" target="_blank" rel="noopener">钜亨网转引</a>；Drewry WCI 12月10日<a href="https://www.drewry.co.uk/supply-chain-advisors/world-container-index-weekly-update" target="_blank" rel="noopener">官网核对</a>；布伦特 12月14日早盘 <a href="https://www.reuters.com/world/china/global-markets-global-markets-2026-12-14/" target="_blank" rel="noopener">Reuters</a>；美元中间价 12月14日经<a href="https://www.sohu.com/a/1114415704_114984" target="_blank" rel="noopener">快讯转引</a>。涨跌幅与数据日期见每张卡，手机端同样显示。</p>
+<div class="card archive-card">
+<h3>较上期变化 · 往期存档</h3>
+<ul class="tight num">
+<li><b>较上期</b>（指数上一发布期，非「昨日简报」）：SCFI 3,606.44 → 3,715.63 点（+109.19）；欧洲 $4,707/FEU（约 +$644）、地中海 $6,639（约 +$575）、美西 $5,899（约 −$192）、美东 $8,115（约 +$19）、波斯湾 $7,325/TEU（约 +$362）；美元中间价 6.7088 → 6.7057；布伦特上周累计跌 7.5% 后今晨约 $85.01。</li>
+<li><b>往期存档：</b>第一期（2026年12月14日，本页）为创刊期，没有昨日简报可查，故不编造「较昨日」对比；后续每日更新在此累积往期入口与较昨日变化。</li>
+</ul>
+</div>
+</div></details>
+</section>
+<section id="sources">
+<details class="card sources" style="margin-top:12px">
+<summary>主要来源（展开查看；2026年12月14日读取，标注官网核对 / 转引 / 首页）</summary>
+<ul class="tight" style="margin-top:10px">
+<li>Drewry WCI 12月10日：<a href="https://www.drewry.co.uk/supply-chain-advisors/world-container-index-weekly-update" target="_blank" rel="noopener">drewry.co.uk</a></li>
+<li>Drewry 空班追踪 12月11日：<a href="https://www.drewry.co.uk/supply-chain-advisors/supply-chain-expertise/cancelled-sailings-tracker" target="_blank" rel="noopener">drewry.co.uk</a></li>
+<li>Drewry 亚洲区内指数 12月10日：<a href="https://www.drewry.co.uk/maritime-research-opinion-browser/intra-asia-container-index" target="_blank" rel="noopener">drewry.co.uk</a></li>
+<li>SCFI/CCFI 12月11日经钜亨网：<a href="https://news.cnyes.com/news/id/6690849?utm_source=pnn&utm_medium=referral" target="_blank" rel="noopener">news.cnyes.com</a></li>
+<li>SCFI 分航线（含波斯湾）：<a href="https://www.163.com/dy/article/LDV1F77305568W0A.html" target="_blank" rel="noopener">163.com</a></li>
+<li>马士基 PSS 通知：<a href="https://www.maersk.com/news/articles/2026/11/25/revise-peak-season-surcharge-far-east-asia-north-europe" target="_blank" rel="noopener">maersk.com</a></li>
+<li>Kuehne+Nagel 港口更新 12月2–8日：<a href="https://mykn.kuehne-nagel.com/news/article/port-operational-updates-from-08-12-2026" target="_blank" rel="noopener">kuehne-nagel.com</a></li>
+<li>天津港拥堵 AIS 12月12日：<a href="https://www.hangyun365.com/ports/CNTXG.html" target="_blank" rel="noopener">hangyun365.com</a></li>
+<li>天津公转水 12月8日：<a href="https://finance.sina.cn/2026-12-08/detail-inkciwke6410670.d.html" target="_blank" rel="noopener">finance.sina.cn</a></li>
+<li>苏伊士复航（信德海事 12月9日）：<a href="https://www.wbx-sh.com/site/event_news_detail/992" target="_blank" rel="noopener">wbx-sh.com</a></li>
+<li>巴拿马吃水下调：<a href="https://finance.sina.com.cn/roll/2026-12-05/doc-inkcanys8050734.shtml" target="_blank" rel="noopener">finance.sina.com.cn</a></li>
+<li>Reuters 12月14日油价/霍尔木兹争议：<a href="https://www.reuters.com/world/china/global-markets-global-markets-2026-12-14/" target="_blank" rel="noopener">reuters.com</a></li>
+<li>汇率中间价 12月14日：<a href="https://www.sohu.com/a/1114415704_114984" target="_blank" rel="noopener">sohu.com</a></li>
+<li>美国 301/停火：<a href="https://www.seatrade-maritime.com/regulations/us-tariffs-outlast-presidents" target="_blank" rel="noopener">seatrade-maritime.com</a></li>
+<li>12月贸易新规：<a href="https://www.chwang.com/article/212729111710" target="_blank" rel="noopener">chwang.com</a></li>
+<li>法国拖轮罢工：<a href="https://www.portseurope.com/french-tug-crews-suspend-port-strike-with-national-notice-set-for-15-december/" target="_blank" rel="noopener">portseurope.com</a></li>
+<li>OOCL 订船：<a href="https://www.seatrade-maritime.com/containers/oocl-commits-over-4bn-to-27-container-ships" target="_blank" rel="noopener">seatrade-maritime.com</a></li>
+<li>运价预测 SCFI/CCFI 12月11日：<a href="https://www.chinatimes.com/realtimenews/20261214001178-260410" target="_blank" rel="noopener">chinatimes.com</a>；<a href="https://www.ctee.com.tw/news/20261214700619-430503" target="_blank" rel="noopener">ctee.com.tw</a>；<a href="https://finance.ettoday.net/news/3287242" target="_blank" rel="noopener">finance.ettoday.net</a></li>
+<li>运价预测 Drewry WCI 12月10日：<a href="https://www.hellenicshippingnews.com/drewry-world-container-index-slightly-higher-last-week/" target="_blank" rel="noopener">hellenicshippingnews.com</a>；空班跟踪：<a href="https://www.drewry.co.uk/maritime-research-opinion-browser/cancelled-sailings-tracker" target="_blank" rel="noopener">drewry.co.uk</a></li>
+<li>Xeneta 周报 12月11日：<a href="https://www.ajot.com/news/xeneta-weekly-ocean-container-shipping-market-update-december-11-2026" target="_blank" rel="noopener">ajot.com</a>；Ocean Outlook 2027：<a href="https://www.xeneta.com/news/xeneta-summit-analysts-forecast-ocean-freight-spot-rates-to-fall-30-in-2027-as-red-sea-return-sees-capacity-flooding-back" target="_blank" rel="noopener">xeneta.com</a></li>
+<li>船公司宣涨汇总：<a href="https://theloadstar.com/container-spot-rates-set-to-rise-as-carriers-launch-peak-season-surcharges/" target="_blank" rel="noopener">theloadstar.com</a>；<a href="https://www.tradlinx.com/blog/posts/dec-14-pss-dec-15-fak-which-asia-europe-increase-hits-you" target="_blank" rel="noopener">tradlinx.com</a></li>
+<li>天津航运指数第49周：<a href="https://jetway-supplychain.com/news/382.html" target="_blank" rel="noopener">jetway-supplychain.com</a></li>
+<li>巴拿马吃水通告：<a href="https://canalagent.com/panama/alerts/a-44-2026-neopanamax-locks-maximum-draft-reduced" target="_blank" rel="noopener">canalagent.com</a>；USTR 暂停至2027年1月9–10日：<a href="https://ustr.gov/sites/default/files/files/Issue_Areas/Enforcement/Section%20301/USTR%20Sec%20301%20Ships%20FRN%20Further%20Suspension.pdf" target="_blank" rel="noopener">ustr.gov</a></li>
+<li>春节/斋月日期：<a href="https://keerki.com/en/blog/spring-festival-ramadan-2027-timing" target="_blank" rel="noopener">keerki.com</a>（以官方公布为准）</li>
+<li>市场周报 WK51：用户 2026年12月14日提供全文（用户每周提供，最新一期 WK51），本页为要点提炼，调价幅度与舱位判断均为周报口径</li>
+<li>新加坡 VLSFO 12月11日评估出处：<a href="https://shipandbunker.com/" target="_blank" rel="noopener">shipandbunker.com（首页，非当日价直达）</a></li>
+</ul>
+</details>
+</section>
+<footer>
+海运每日简报 · 第一期（2026年12月14日上午截稿，具体时刻未记录；过期提示按本期日期自动判断，若某日更新未出，本页仍标本期日期、不冒充当日简报）。运价为上海出口/指数口径，不等于天津港实际成交价；宣涨/参考价非已成交价，订舱以船公司当日报价、舱位与附加费口径为准。汇率换算按当日中间价估算。各板块数据日期见板块徽标与页面底部「数据新鲜度与存档」；过期后打开本页顶部会显示过期天数。往期存档见页面底部「数据新鲜度与存档」。市场周报由用户每周提供，最新一期 WK51（2026年12月14日提供），与指数/预测不一致处并列标注、不互相覆盖。
+</footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button id="topBtn" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+"use strict";
+/* ===== 单一数据源：KPI、运价表、汇率卡、复制摘要、换算器全部由这里生成，每日更新只改这一处 ===== */
+var ISSUE={date:"2026年12月14日",cutoff:"上午截稿（具体时刻未记录）",issue:"第一期"};
+var KPI=[
+{k:"SCFI 综合（12月11日）",v:"3,715.63",d:"▲ 涨 109.19 点 · +3.03% · 年内新高",cls:"up"},
+{k:"CCFI 综合（12月11日）",v:"1,917.29",d:"▲ 涨 1.7% · 结束两周下跌",cls:"up"},
+{k:"Drewry WCI（12月10日）",v:"$4,358",d:"▲ 涨 1% /40尺 · 连涨第二周",cls:"up"},
+{k:"布伦特原油（12月14日早盘）",v:"$85.01",d:"▼ 上周累计跌 7.5%",cls:"down"},
+{k:"美元/人民币中间价（12月14日）",v:"6.7057",d:"人民币调升 31 基点",cls:""}
+];
+/* feu:统一价(美元/FEU) orig:原口径文本 pct:周涨跌% abs:绝对变化(原口径,约) teu20:20尺价 date:数据日 */
+var RATES=[
+{route:"eu", name:"欧洲基本港", feu:4707, orig:"$4,707/FEU", pct:15.85, abs:"+$644/FEU", teu20:"$2,969（涨13.2%）", date:"12月11日", note:""},
+{route:"eu", name:"地中海基本港", feu:6639, orig:"$6,639/FEU", pct:9.48, abs:"+$575/FEU", teu20:"$4,875（涨10.9%）", date:"12月11日", note:""},
+{route:"usw", name:"美西", feu:5899, orig:"$5,899/FEU", pct:-3.15, abs:"−$192/FEU", teu20:"—", date:"12月11日", note:"跌破 $6,000"},
+{route:"use", name:"美东", feu:8115, orig:"$8,115/FEU", pct:0.23, abs:"+$19/FEU", teu20:"—", date:"12月11日", note:"止跌"},
+{route:"me", name:"波斯湾（中东）", feu:14650, orig:"$7,325/TEU", pct:5.2, abs:"+$362/TEU", teu20:"即原口径", date:"12月11日", note:"统一价为TEU×2折算；霍尔木兹风险溢价"},
+{route:"sea", name:"东南亚", feu:2464, orig:"$1,232/TEU", pct:-0.65, abs:"−$8/TEU", teu20:"即原口径", date:"12月11日", note:""}
+];
+var FX=[
+{code:"USD",name:"美元",pair:"美元 / 人民币",rate:6.7057,chg:"人民币调升 31 基点",cls:"down"},
+{code:"EUR",name:"欧元",pair:"欧元 / 人民币",rate:7.2204,chg:"人民币调升 40 基点",cls:"down"},
+{code:"GBP",name:"英镑",pair:"英镑 / 人民币",rate:8.6496,chg:"人民币调贬 51 基点",cls:"up"},
+{code:"JPY",name:"日元",pair:"100日元 / 人民币",rate:0.0415,show:"4.1500",chg:"人民币调升 8 基点",cls:"down"}
+];
+
+/* 海运费预测（未来2-6周）：与 KPI/运价/汇率同属单一数据源，每日更新只改此处。
+   cur=当前价与口径(指数口径,非天津成交价) trend=趋势 range=幅度区间(分析推断,非机构预测)
+   driver=驱动与反转信号 dates=关键日期 conf=置信度 */
+var FORECAST=[
+{route:"usw",name:"美西",cur:"SCFI $5,899/FEU，跌3.15%（12月11日）；Drewry 上海—洛杉矶 $6,523，跌3%（12月10日）；Xeneta $6,995，跌0.6%（12月10日）；天津 TCI 美西 −7.20%（第49周）",trend:"▼ 跌后横盘，1月或小反弹",range:"−10% ~ +5%",driver:"传统淡季、需求弱；12月15日 FAK 宣涨至 $7,500（+1,100，货代口径）落地存疑，货代多认为春节前小旺季或1月中旬才启动；春节前出货与1月9–10日政策窗口或引发抢运小反弹，幅度大概率小于宣涨额。反转信号：空班率陡增、洛杉矶/长滩拥堵再起、关税不续期抢运则转涨；新线运力继续入市则跌幅扩大",dates:"12月15日 FAK；2027年1月9–10日政策到期；2月6日春节",lo:-10,hi:5,wk:"互证：周报称美线震荡偏弱、下旬宣涨是关键，舱位满载偶甩柜、洛杉矶/长滩积压且铁路不畅——与本页「跌后横盘、宣涨落地存疑」一致；满载提示下行空间有限，内陆段时效另留缓冲",conf:"中"},
+{route:"use",name:"美东",cur:"SCFI $8,115/FEU，涨0.23%（12月11日）；Drewry 上海—纽约 $7,386，持平（12月10日）；Xeneta $9,525，跌0.5%；天津 TCI 美东 −7.37%（第49周，本地舱位更松）",trend:"→ 横盘偏强",range:"0 ~ +10%",driver:"巴拿马吃水收紧支撑运价与航程；12月15日 FAK 宣涨至 $10,500（+2,500）幅度过大，预计部分落地。反转信号：吃水进一步收紧或过闸延误扩大则涨；政策续期＋需求继续走弱则回落",dates:"12月15日 FAK；12月27日巴拿马吃水降至14.94米；2027年1月9–10日政策窗口",lo:0,hi:10,wk:"基本互证：周报美线整体震荡偏弱、下旬宣涨是关键，未单列美东强弱；本页美东横盘偏强主要靠巴拿马吃水收紧支撑，周报未直接印证、亦不冲突",conf:"中"},
+{route:"eu",name:"欧洲（北欧）",cur:"SCFI $4,707/FEU，涨15.85%（12月11日）；Drewry 上海—鹿特丹 $4,244，涨6%；Xeneta $4,043，涨3.5%（三口径一致：仍在涨、斜率放缓）；天津 TCI 欧洲 +3.97%（第49周）",trend:"▲ 涨势延续但动能减弱",range:"0 ~ +15%",driver:"2027年长约谈判最后阶段、春节前补库、欧洲港口拥堵、PSS/FAK 二轮宣涨（马士基北欧 PSS $1,500/FEU、MSC FAK $5,600/FEU）；红海复航释放运力为反向力，苏伊士与绕行船舶集中到港短期支撑、随后压价。反转信号：长约签完保价动力消失、苏伊士运力集中释放、拥堵缓解，1月下旬后转跌概率上升",dates:"12月14日 PSS 上调；12月15日 MSC FAK；2027年1月14日马士基 AE1 切苏伊士（报道）",lo:0,hi:15,wk:"强互证：周报称欧地涨价与苏伊士复航共振偏强，欧基 OA 联盟接近爆仓、MSK AE3 空班、MSC 现货排队审批——舱位证据与本页涨势判断同向",conf:"中高（方向）/ 中（幅度）"},
+{route:"eu",name:"地中海",cur:"SCFI $6,639/FEU，涨9.48%（12月11日）；Drewry 上海—热那亚 $5,793，涨4%；Xeneta $6,246，涨1.1%；天津 TCI 东地中海 +2.27%、西地中海 +7.04%（第49周）",trend:"▲ 涨，全航线最强之一",range:"+5% ~ +15%",driver:"Xeneta 称12月中旬涨价后或冲 $7,000/FEU 创2026年新高（机构判断）；MSC FAK $7,500/FEU、马士基地中海 PSS $2,000/FEU 为宣涨天花板；拥堵＋长约支撑。反转信号：同欧洲；红海安全恶化若使复航逆转，地中海先涨后乱",dates:"12月14–15日宣涨生效",lo:5,hi:15,wk:"强互证：周报称地西快船稀缺溢价显著，地东埃及、土耳其重货难订、甩柜风险上升——与本页「全航线最强之一」一致，重货尤其早订",conf:"中高"},
+{route:"sea",name:"东南亚",cur:"SCFI $1,232/TEU，跌0.65%（12月11日；12月4日 $1,240、涨2.6%）；天津 TCI 印尼、泰越方向上涨（第49周，未公布涨幅）",trend:"→ 横盘，1月偏强",range:"−5% ~ +10%",driver:"四季度旺季后高位整理；春节＋斋月（预期2月8日）前备货支撑1月；未查到船公司东南亚线12月中旬统一宣涨的可靠通知。反转信号：区域港口压港/空班控舱会使分港口价差拉大，需分港询价",dates:"2027年2月6日春节；2月8日斋月（预期）",lo:-5,hi:10,diff:1,wk:"差异并列：本页按 SCFI 指数判东南亚整体横盘（−0.65%），周报则报结构性紧缺——新马、印尼舱位供不应求，印尼运费大幅飙升，泰越小涨 $50/50。两边都保留：指数横盘掩盖分流向差异，印尼/新马货按紧缺提前订舱，不套用横盘判断",conf:"中低"},
+{route:"me",name:"中东 / 波斯湾",cur:"SCFI $7,325/TEU，涨5.2%（12月11日）；霍尔木兹通航严重受限，战争险与紧急附加费另计（见航线风险板块）",trend:"▲ 高位上涨、极端波动",range:"0 ~ +20%（尾部风险双向）",driver:"价格由地缘定价：霍尔木兹近乎封闭、绕行/陆桥成本、紧急附加费；春节与斋月同周，斋月备货须1月中旬前离港。反转信号：任何停火/通航消息或使运价跳水，任何升级或使其跳涨——幅度置信度低，只给方向与尾部风险",dates:"2027年2月8日斋月（预期）；霍尔木兹局势随时变",lo:0,hi:20,wk:"互证：周报称中东运费再涨 $300/300、CMA 爆仓、HPL 停航、KMTC 暂停接载，红海 JEDDAH 重回高位涨 $100–200、TSL 20号加挂直航——支撑本页高位判断；另周报印巴松动下调 $100/100、卡拉奇紧张，为本页未单列的细分",conf:"低（幅度）/ 中高（高位）"},
+{route:"anz",name:"澳新",cur:"SCFI $1,504/TEU，跌3.2%（12月11日；11月27日曾单周跌23%）",trend:"▼ 续跌后筑底",range:"−10% ~ 0",driver:"需求缺乏增长动能、圣诞备货结束、运力宽松；春节前或短暂止跌，无机构给出反弹预测。分港差异：东澳宽松、西澳/中转偏紧（二手分析提示，询价时核实）",dates:"无已定档宣涨日期",lo:-10,hi:0,diff:1,wk:"差异并列：本页按 SCFI 澳新指数判续跌（−3.2%），周报则报澳东上调 $200/400（部分高位船东维持现价）。两边都保留、不改区间：可能为时点/分港/船东样本差异；澳东货询价时按上调核实、不直接套「续跌缓订」，西澳/新西兰仍分港确认",conf:"中"},
+{route:"jk",name:"日韩",cur:"SCFI 日本关西 $322/TEU、关东 $334/TEU、韩国釜山 $263/TEU（12月11日，涨跌均小于2%；日本线另有 $328/$332 的货代汇总口径，本页采用前者）",trend:"→ 横盘",range:"−5% ~ +5%",driver:"近洋供需平稳；真正的约束是日本年末物流停工与春节前窗口前移，订舱应抢船期而非等降价",dates:"12月29日–2027年1月3日日本物流停工（报道）",lo:-5,hi:5,diff:1,wk:"部分差异并列：本页按指数均值判日韩横盘，周报则报明显分化——釜山、光阳爆仓托班 5 天以上需提前约 2 周订舱，仁川下行 $100/100，日偏部分港口普涨。横盘不等于各港好订：釜山/光阳按紧缺处理，仁川可议价",conf:"中高"},
+{route:"latam",name:"拉美（南美东为主）",cur:"SCFI 南美 $4,925/FEU，涨16.27%（12月11日）；天津 TCI 南美东 +5.23%、中南美 −4.48%、南美西 +0.83%（第49周）；Xeneta 远东—南美东12月2日 $3,596/FEU 与 SCFI 时点不同，该线11月深跌、12月急反弹",trend:"▲ 南美东涨后高位震荡；中/西横盘偏弱",range:"南美东 0 ~ +10%；中南美 −5% ~ +5%",driver:"12月1日、12月10日多轮附加费（约 +1,000~1,500 美元/箱，二手汇总未核原文）；年底备货支撑；12月18日新线首航增运力或缓涨势；中南美受巴拿马吃水收紧与通行改善两力拉扯",dates:"12月18日南美东新线首航（报道）",lo:0,hi:10,wk:"互证：周报称南美东逆势走强、短期难跌建议提前锁舱，南美西/墨西哥涨幅回吐偏弱，加勒比平稳——与本页分化判断一致",conf:"中低"}
+];
+function fmt(n,d){return n.toLocaleString("zh-CN",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+/* 过期提示 */
+var today=new Date(); today.setHours(0,0,0,0);
+var issueDay=new Date(2026,11,14);
+document.getElementById("issueDateText").textContent=ISSUE.date+"（星期一）"+ISSUE.cutoff;
+var banner=document.getElementById("archiveBanner");
+if(today>issueDay){
+var overdue=Math.round((today-issueDay)/86400000);
+banner.textContent="⏰ 这是 "+ISSUE.date+" 的"+ISSUE.issue+"简报，已过期 "+overdue+" 天——运价、汇率与宣涨窗口均以最新一期为准，不要按本页报价。";
+banner.classList.add("show");
+}else if(today<issueDay){
+banner.textContent="⏰ 本页标注日期（"+ISSUE.date+"）晚于你设备的今天，请核对设备日期；数据以本页标注的截稿日为准。";
+banner.classList.add("show");
+}
+
+/* KPI */
+document.getElementById("kpis").innerHTML=KPI.map(function(x){
+return '<div class="kpi"><div class="k">'+esc(x.k)+'</div><div class="v">'+esc(x.v)+'</div><div class="d '+x.cls+'">'+esc(x.d)+'</div></div>';
+}).join("");
+
+/* 运价表 */
+document.getElementById("rateBody").innerHTML=RATES.map(function(r){
+var pill, feuTxt;
+if(r.miss){pill='<span class="pill flat">无数据</span>';feuTxt='<span class="miss">—</span>';}
+else{
+var up=r.pct>0, flat=r.pct===0;
+pill='<span class="pill '+(flat?"flat":up?"up":"down")+'">'+(flat?"— 持平":up?"▲ 涨 ":"▼ 跌 ")+Math.abs(r.pct)+'%</span> <span class="src">'+esc(r.abs)+'</span>';
+feuTxt="<b>$"+fmt(r.feu)+"</b>";
+}
+return '<tr data-routes="'+r.route+'">'
++'<td data-l="航线"><b>'+esc(r.name)+'</b>'+(r.note?' <span class="'+(r.stale?"old":"src")+'">'+esc(r.note)+'</span>':"")+'</td>'
++'<td data-l="统一价/FEU" class="r">'+feuTxt+'</td>'
++'<td data-l="原口径" class="r">'+esc(r.orig)+'</td>'
++'<td data-l="周变化" class="r">'+pill+'</td>'
++'<td data-l="20尺价" class="r">'+esc(r.teu20)+'</td>'
++'<td data-l="发布日"><span class="'+(r.stale?"old":"")+'">'+esc(r.date)+'</span><span class="src"> · 指数发布日，非报价有效期</span></td></tr>';
+}).join("");
+
+/* 涨跌幅图：由 RATES 同一数据源生成，按涨幅降序 */
+document.getElementById("pctChart").innerHTML=RATES.slice().sort(function(a,b){return b.pct-a.pct;}).map(function(r){
+var w=Math.min(Math.abs(r.pct)/16*50,50), pos=r.pct>=0;
+var style=pos?("left:50%;width:"+w+"%"):("left:"+(50-w)+"%;width:"+w+"%");
+return '<div class="div-row"><span>'+esc(r.name)+'</span><div class="div-track"><div class="div-fill '+(pos?"pos":"neg")+'" style="'+style+'"></div></div><span class="div-val">'+(pos?"+":"−")+Math.abs(r.pct)+'%</span></div>';
+}).join("");
+
+/* 汇率卡 */
+document.getElementById("fxGrid").innerHTML=FX.map(function(f){
+return '<div class="fx"><div class="pair">'+esc(f.pair)+'</div><div class="rate">'+(f.show||f.rate.toFixed(4))+'</div><div class="chg '+f.cls+'">'+esc(f.chg)+'</div></div>';
+}).join("");
+
+
+/* 预测区间图：横轴 -15% ~ +25%，由 FORECAST 同一数据源生成 */
+document.getElementById("fcChart").innerHTML=FORECAST.map(function(f){
+var left=(f.lo+15)/40*100, width=(f.hi-f.lo)/40*100;
+var cls=f.hi<=0?"neg":(f.lo>=0?"pos":"mix");
+return '<div class="iv-row"><span>'+esc(f.name)+'</span><div class="iv-track"><div class="iv-fill '+cls+'" style="left:'+left+'%;width:'+width+'%"></div></div><span class="iv-val">'+(f.lo>0?"+":"")+f.lo+'% ~ '+(f.hi>0?"+":"")+f.hi+'%</span></div>';
+}).join("");
+
+/* 运价预测卡片渲染 */
+document.getElementById("forecastBody").innerHTML=FORECAST.map(function(f){
+return '<article class="fc-card" data-routes="'+f.route+'">'
++'<div class="fc-head"><span class="fc-name">'+esc(f.name)+'</span>'
++'<span class="fc-trend">'+esc(f.trend)+'</span>'
++'<span class="fc-range">'+esc(f.range)+'</span>'
++'<span class="fc-conf">置信度 '+esc(f.conf)+'</span></div>'
++'<details class="fold"><summary>展开详情：当前价 · 驱动 · 校准</summary>'
++'<p><span class="lbl">当前价：</span>'+esc(f.cur)+'</p>'
++'<p><span class="lbl">驱动与反转：</span>'+esc(f.driver)+'</p>'
++'<p><span class="lbl">关键日期：</span>'+esc(f.dates)+'</p>'
++'<p class="fc-cal'+(f.diff?" diff":"")+'"><span class="lbl">WK51周报校准：</span>'+esc(f.wk)+'</p></details></article>';
+}).join("");
+
+/* 主航线聚焦 */
+var focusBtns=document.querySelectorAll(".focus button[data-route]");
+focusBtns.forEach(function(btn){
+btn.addEventListener("click",function(){
+var route=btn.getAttribute("data-route");
+focusBtns.forEach(function(x){x.setAttribute("aria-pressed",x===btn?"true":"false");});
+document.querySelectorAll("[data-routes]").forEach(function(el){
+el.classList.remove("dim","hit");
+if(route==="all")return;
+var routes=(el.getAttribute("data-routes")||"").split(" ");
+el.classList.add(routes.indexOf(route)>=0?"hit":"dim");
+});
+});
+});
+
+/* 政策筛选 */
+var cargoSel=document.getElementById("cargoFilter"),cargoCount=document.getElementById("cargoCount");
+function applyCargo(){
+var v=cargoSel.value,n=0,total=0;
+document.querySelectorAll("#policyList li").forEach(function(li){
+total++;
+var tags=(li.getAttribute("data-tags")||"").split(" ");
+var match=(v==="all"||tags.indexOf(v)>=0);
+li.classList.toggle("cargo-dim",!match);
+li.classList.toggle("cargo-hit",match&&v!=="all");
+if(match)n++;
+});
+cargoCount.textContent=(v==="all"?"共 "+total+" 条":"匹配 "+n+" / "+total+" 条（其余变淡不隐藏）");
+}
+cargoSel.addEventListener("change",applyCargo);applyCargo();
+
+/* 换算器：双向 + 价差 + 校验 + 两位小数 */
+var amt=document.getElementById("amt"),cur=document.getElementById("cur"),
+spreadEl=document.getElementById("spread"),out=document.getElementById("convOut"),
+note=document.getElementById("convNote"),err=document.getElementById("convErr"),
+dirBtn=document.getElementById("dirBtn"),toCny=true;
+function fxOf(code){for(var i=0;i<FX.length;i++)if(FX[i].code===code)return FX[i];return FX[0];}
+function calc(){
+err.textContent="";
+var raw=amt.value.trim();
+var f=fxOf(cur.value);
+var dirTxt=toCny?(f.name+" → 人民币"):("人民币 → "+f.name);
+if(raw===""){out.textContent="—";note.textContent="输入金额后自动换算；方向："+dirTxt;return;}
+if(Number(raw)===0){out.textContent="—";note.textContent="金额为 0，请输入大于 0 的金额；方向："+dirTxt;return;}
+var a=Number(raw),sp=Number(spreadEl.value);
+if(!isFinite(a)||a<0){out.textContent="—";err.textContent="金额不能为负数或非数字，请重新输入";note.textContent="方向："+dirTxt;return;}
+if(!isFinite(sp)||sp<0||sp>20){out.textContent="—";err.textContent="银行价差请填 0–20 之间的百分比";return;}
+var eff=toCny?f.rate*(1-sp/100):f.rate*(1+sp/100);
+var res=toCny?a*eff:a/eff;
+out.textContent=(toCny?"¥":"")+fmt(res,2)+(toCny?"":" "+f.code);
+note.textContent=fmt(a,2)+" "+(toCny?f.name:"人民币")+" ≈ "+(toCny?"人民币":f.name)
++"（12月14日中间价 "+(f.code==="JPY"?"100日元=4.1500":f.rate.toFixed(4))
++(sp>0?("，已按不利方向计 "+sp+"% 银行价差："+(toCny?"到手人民币相应减少":"换得外币相应减少")):"，未计银行价差")+"）";
+}
+amt.addEventListener("input",calc);cur.addEventListener("change",calc);spreadEl.addEventListener("input",calc);
+dirBtn.addEventListener("click",function(){toCny=!toCny;calc();});
+document.getElementById("chipUsw").addEventListener("click",function(){toCny=true;cur.value="USD";amt.value="5899";calc();});
+document.getElementById("chipEu").addEventListener("click",function(){toCny=true;cur.value="USD";amt.value="4707";calc();});
+calc();
+
+/* 订舱清单：可勾选（仅本次打开页面内有效，刷新重置） */
+var checkBoxes=document.querySelectorAll(".check-box"),checkProg=document.getElementById("checkProg");
+function updateCheck(){
+var done=0;
+checkBoxes.forEach(function(cb){cb.closest("label").classList.toggle("done",cb.checked);if(cb.checked)done++;});
+checkProg.textContent="已确认 "+done+" / "+checkBoxes.length+(done===checkBoxes.length?"（全部确认完）":"");
+}
+checkBoxes.forEach(function(cb){cb.addEventListener("change",updateCheck);});
+document.getElementById("checkReset").addEventListener("click",function(){
+checkBoxes.forEach(function(cb){cb.checked=false;});updateCheck();
+});
+updateCheck();
+
+/* 运费全包试算：基本运费+附加费+箱数+美元汇率（同步上方银行价差） */
+var baseFare=document.getElementById("baseFare"),surchargeEl=document.getElementById("surcharge"),
+boxesEl=document.getElementById("boxes"),allinOut=document.getElementById("allinOut"),allinNote=document.getElementById("allinNote");
+function calcAllin(){
+var bRaw=baseFare.value.trim(),sRaw=surchargeEl.value.trim(),nRaw=boxesEl.value.trim();
+if(bRaw===""){allinOut.textContent="填入基本运费后自动试算";return;}
+var base=Number(bRaw),sur=sRaw===""?0:Number(sRaw),n=Number(nRaw),sp=Number(spreadEl.value);
+if(!isFinite(base)||base<=0){allinOut.textContent="基本运费请输入大于 0 的美元金额";return;}
+if(!isFinite(sur)||sur<0){allinOut.textContent="附加费不能为负数";return;}
+if(!isFinite(n)||n<1||Math.floor(n)!==n){allinOut.textContent="箱数请输入不小于 1 的整数";return;}
+if(!isFinite(sp)||sp<0||sp>20){allinOut.textContent="上方银行价差请填 0–20 之间的百分比";return;}
+var perBox=base+sur,totalUsd=perBox*n,eff=FX[0].rate*(1-sp/100),totalCny=totalUsd*eff;
+allinOut.textContent="每箱 $"+fmt(perBox,2)+" × "+n+" 箱 = $"+fmt(totalUsd,2)+" ≈ ¥"+fmt(totalCny,2)+"（每箱约 ¥"+fmt(totalCny/n,2)+"）";
+allinNote.textContent="按 12月14日美元中间价 "+FX[0].rate.toFixed(4)+(sp>0?"、已按不利方向计 "+sp+"% 银行价差":"、未计银行价差")+"；附加费口径先确认是否含燃油/碳/运河/PSS，全包价以船公司当日报价为准";
+}
+[baseFare,surchargeEl,boxesEl].forEach(function(el){el.addEventListener("input",calcAllin);});
+spreadEl.addEventListener("input",calcAllin);
+document.getElementById("allinUsw").addEventListener("click",function(){baseFare.value="5899";calcAllin();});
+document.getElementById("allinEu").addEventListener("click",function(){baseFare.value="4707";calcAllin();});
+calcAllin();
+
+/* 复制摘要：朋友圈文案格式——纯文本、空行分段、一行一条，数字全部取自上方单一数据源 */
+function rateLine(name){for(var i=0;i<RATES.length;i++)if(RATES[i].name.indexOf(name)>=0)return RATES[i];return null;}
+function fcRange(name){for(var i=0;i<FORECAST.length;i++)if(FORECAST[i].name.indexOf(name)>=0){var f=FORECAST[i];return (f.lo>0?"+":"")+f.lo+"%~"+(f.hi>0?"+":"")+f.hi+"%";}return "";}
+function arrowPct(pct){return (pct>0?"▲":pct<0?"▼":"—")+Math.abs(pct)+"%";}
+function buildSummary(){
+var eu=rateLine("欧洲"),med=rateLine("地中海"),usw=rateLine("美西"),use=rateLine("美东"),gulf=rateLine("波斯湾"),sea=rateLine("东南亚");
+var short={"欧洲基本港":"欧洲","地中海基本港":"地中海","波斯湾（中东）":"波斯湾"};
+var rateLines=RATES.map(function(r){
+return (short[r.name]||r.name)+" "+r.orig+" "+arrowPct(r.pct);
+});
+return [
+"🚢 海运每日简报｜"+ISSUE.date,
+"欧地涨、美西跌，今明两天是宣涨窗口",
+"",
+"📍 天津港：轻度拥堵，中位等待0.37天",
+"在港19艘｜未来7天计划到港33艘次",
+"（等待11月29日–12月5日，船况12月12日，非当日实时）",
+"",
+"🔥 今日重点",
+"▲ 欧地大涨：欧洲"+arrowPct(eu.pct)+"、地中海"+arrowPct(med.pct)+"，欧地货先锁舱",
+"▼ 美西跌破$6,000："+usw.orig+"，跌"+Math.abs(usw.pct)+"%，下旬宣涨看落地",
+"▲ 中东高位：波斯湾"+gulf.orig+"，涨"+gulf.pct+"%，先确认接单与战争险",
+"",
+"💰 主要航线价（SCFI 12月11日）",
+rateLines.join("\n"),
+"SCFI综合 "+KPI[0].v+" ▲3.03% 年内新高",
+"",
+"💱 汇率：美元"+FX[0].rate.toFixed(4)+"｜欧元"+FX[1].rate.toFixed(4)+"｜英镑"+FX[2].rate.toFixed(4)+"｜100日元"+FX[3].show,
+"🛢 布伦特原油 "+KPI[3].v+"/桶 ▼上周累计跌7.5%",
+"",
+"🔮 预测（未来2–6周）：欧洲"+fcRange("欧洲")+"、地中海"+fcRange("地中海")+"、美西"+fcRange("美西"),
+"欧地、中东、南美东早订锁舱；美西可等议价、防1月反弹；澳东勿缓订",
+"",
+"⚠️ 指数价非天津成交价，订舱以船公司当日报价为准",
+"👉 详情：https://taohuo604-bit.github.io/haiyun-jianbao/"
+].join("\n");
+}
+var toast=document.getElementById("toast"),toastTimer=null;
+function showToast(msg,ok){
+toast.textContent=msg;
+toast.classList.toggle("fail",!ok);
+toast.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(function(){toast.classList.remove("show");},2600);
+}
+document.getElementById("copyBtn").addEventListener("click",function(){
+var text=buildSummary();
+function fallback(){
+var ta=document.createElement("textarea");ta.value=text;
+ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+ta.select();
+var ok=false;
+try{ok=document.execCommand("copy");}catch(e){ok=false;}
+document.body.removeChild(ta);
+showToast(ok?"已复制，可直接发朋友圈":"复制失败，请长按页面文字手动复制",ok);
+}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(
+function(){showToast("已复制，可直接发朋友圈",true);},
+function(){fallback();});
+}else fallback();
+});
+
+
+/* 一键展开/收起全部折叠详情 */
+var expandBtn=document.getElementById("expandBtn");
+var allFolds=document.querySelectorAll("details");
+function syncExpandBtn(){
+var allOpen=true;
+allFolds.forEach(function(d){if(!d.open)allOpen=false;});
+expandBtn.textContent=allOpen?"收起全部":"展开全部";
+expandBtn.setAttribute("aria-expanded",allOpen?"true":"false");
+}
+expandBtn.addEventListener("click",function(){
+var anyClosed=false;
+allFolds.forEach(function(d){if(!d.open)anyClosed=true;});
+allFolds.forEach(function(d){d.open=anyClosed;});
+syncExpandBtn();
+});
+allFolds.forEach(function(d){d.addEventListener("toggle",syncExpandBtn);});
+syncExpandBtn();
+
+/* 导航高亮 + 回顶部 */
+var navLinks=document.querySelectorAll("nav a[href^='#']");
+var secMap={};
+navLinks.forEach(function(a){secMap[a.getAttribute("href").slice(1)]=a;});
+if("IntersectionObserver" in window){
+var io=new IntersectionObserver(function(entries){
+entries.forEach(function(en){
+if(en.isIntersecting){
+navLinks.forEach(function(a){a.classList.remove("active");});
+var a=secMap[en.target.id];if(a)a.classList.add("active");
+}
+});
+},{rootMargin:"-30% 0px -60% 0px"});
+Object.keys(secMap).forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});
+}
+var topBtn=document.getElementById("topBtn");
+window.addEventListener("scroll",function(){
+topBtn.classList.toggle("show",window.scrollY>700);
+},{passive:true});
+topBtn.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});
+})();
+</script>
+</body>
+</html>
