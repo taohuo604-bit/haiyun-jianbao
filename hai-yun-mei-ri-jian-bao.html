@@ -1128,7 +1128,8 @@ a{color:#000}
 <div class="sec-head"><h2>港口走势与预测</h2><span class="meta">只看方向：天津港口 · 指数当前价 · 未来趋势 · 周报校准</span></div>
 <div class="route-bar" id="focusSec"><span class="lbl">先选主航线（结论 · 资讯 · 清单按航线筛）</span><span class="focus" role="group" aria-label="选择主航线，相关内容高亮、订舱清单自动裁剪">
 <button type="button" data-route="all" aria-pressed="true">全部</button><button type="button" data-route="usw" aria-pressed="false">美西</button><button type="button" data-route="use" aria-pressed="false">美东</button><button type="button" data-route="eu" aria-pressed="false">欧洲/地中海</button><button type="button" data-route="me" aria-pressed="false">中东</button><button type="button" data-route="sea" aria-pressed="false">东南亚</button><button type="button" data-route="anz" aria-pressed="false">澳新</button><button type="button" data-route="jk" aria-pressed="false">日韩</button><button type="button" data-route="latam" aria-pressed="false">拉美</button></span>
-<span class="src">选择会记住；相关条目高亮，订舱清单只留该航线＋通用项</span></div>
+<div class="route-result" id="routeResult" aria-live="polite"><div class="rr-head">正在看：全部航线</div><p class="rr-line">点上面任一航线，这里立刻显示那条航线的预测和入口，不用滑到最下面找</p></div>
+<span class="src">选择会记住，下次打开还是这条航线；切回「全部」恢复全页</span></div>
 <div class="takeaway slim">大港先动、偏港看舱位：航线大涨时，周转高的大港涨得更实，偏港可能跟不上、也可能因舱位紧涨更多——别拿航线平均价直接套偏港。具体港口查价和报价单在页尾「其他」。</div>
 <h3 class="subhead" id="tjTrend">天津港口走势 <span class="meta">12.18 运价表 · 只看方向</span></h3>
 <div class="takeaway slim" id="tjTakeaway"></div>
@@ -1850,7 +1851,7 @@ var _pctMax=Math.max(5,Math.ceil(Math.max.apply(null,RATES.map(function(r){retur
 document.getElementById("pctChart").innerHTML=RATES.slice().sort(function(a,b){return b.pct-a.pct;}).map(function(r){
 var w=Math.min(Math.abs(r.pct)/_pctMax*50,50), pos=r.pct>=0;
 var style=pos?("left:50%;width:"+w+"%"):("left:"+(50-w)+"%;width:"+w+"%");
-return '<div class="div-row"><span>'+esc(r.name)+'</span><div class="div-track"><div class="div-fill '+(pos?"pos":"neg")+'" style="'+style+'"></div></div><span class="div-val">'+(pos?"+":"−")+Math.abs(r.pct)+'%</span></div>';
+return '<div class="div-row" data-routes="'+r.route+'"><span>'+esc(r.name)+'</span><div class="div-track"><div class="div-fill '+(pos?"pos":"neg")+'" style="'+style+'"></div></div><span class="div-val">'+(pos?"+":"−")+Math.abs(r.pct)+'%</span></div>';
 }).join("")+'<div class="axis" aria-hidden="true"><span></span><span class="scale"><span>−16%</span><span>0</span><span>+16%</span></span><span></span></div>';
 document.getElementById("pctChart").setAttribute("aria-label","各航线周涨跌幅横向条形图（横轴−"+_pctMax+"%至+"+_pctMax+"%，中线为0）："+
 RATES.slice().sort(function(a,b){return b.pct-a.pct;}).map(function(r){return r.name+(r.pct>=0?"涨":"跌")+Math.abs(r.pct)+"%";}).join("，")+"。");
@@ -1931,7 +1932,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 var focusBtns=document.querySelectorAll(".focus button[data-route]"),currentRoute="all";
 try{currentRoute=localStorage.getItem("haiyun-route")||"all";}catch(e){}
 if(["all","usw","use","eu","me","sea","anz","jk","latam"].indexOf(currentRoute)<0)currentRoute="all";
-function applyRoute(route){
+function applyRoute(route,fromClick){
 if(["all","usw","use","eu","me","sea","anz","jk","latam"].indexOf(route)<0)route="all";
 currentRoute=route;
 try{localStorage.setItem("haiyun-route",route);}catch(e){}
@@ -1944,8 +1945,29 @@ if(route==="all"){el.hidden=false;return;}
 var routes=(el.getAttribute("data-routes")||"").split(" ");
 var match=routes.indexOf(route)>=0;
 el.hidden=!match;if(!match)hiddenN++;else el.classList.add("hit");});
+/* 结果就地显示在按钮正下方：点完立刻能看到，不用滑到页尾找筛选结果 */
+var routeResult=document.getElementById("routeResult");
+if(routeResult){
+var routeLabel={usw:"美西",use:"美东",eu:"欧洲/地中海",me:"中东",sea:"东南亚",anz:"澳新",jk:"日韩",latam:"拉美"};
+var rrLinks='<div class="rr-links"><a href="#forecast">'+(route==="all"?"运价预测":"本航线预测")+' ↓</a><a href="#tjrates">天津报价 ↓</a><a href="#checkSummary">订舱清单 ↓</a><a href="#focus">今日结论 ↑</a></div>';
+if(route==="all"){
+routeResult.innerHTML='<div class="rr-head">正在看：全部航线</div>'
++'<p class="rr-line">点上面任一航线，这里立刻显示那条航线的预测和入口；全页结论、涨跌图、价表、预测、清单和天津报价会同步只留该航线，不用滑到最下面找</p>'+rrLinks;
+}else{
+var fc=(typeof FORECAST!=="undefined"?FORECAST:[]).filter(function(f){return f.route===route;});
+var fcHtml=fc.map(function(f){return '<p class="rr-line"><b>'+esc(f.name)+'</b> '+esc(f.trend)+' · 预测区间 <b>'+esc(f.range)+'</b>（未来2–6周）</p>';}).join("");
+var extra=route==="jk"?"12.18天津表无日韩区域报价，请向船司要价；日韩重点看预测与关键日期。":route==="anz"?"澳新天津价少，无价时向船司要新价。":route==="latam"?"上为南美东（桑托斯）；中南美 −5% ~ +5%，别拿桑托斯涨幅套中南美。":"";
+routeResult.innerHTML='<div class="rr-head">正在看：'+esc(routeLabel[route])+'<span>已隐藏不相关 '+hiddenN+' 条 · 切回「全部」恢复</span></div>'
++fcHtml
++'<p class="rr-note">下面涨跌图、价表和预测已只留'+esc(routeLabel[route])+'；今日结论、订舱清单和页尾天津报价也已同步筛选，点下面入口直达。'+esc(extra)+'</p>'+rrLinks;
+}
+if(fromClick){
+routeResult.classList.remove("rr-flash");void routeResult.offsetWidth;routeResult.classList.add("rr-flash");
+requestAnimationFrame(function(){routeResult.scrollIntoView({behavior:(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"),block:"nearest"});});
+}
+}
 var routeNote=document.querySelector(".route-bar .src");
-if(routeNote)routeNote.textContent=route==="all"?"选择会记住；选航线后不相关条目直接隐藏，订舱清单只留该航线＋通用项":("已隐藏不相关条目 "+hiddenN+" 条（切回「全部」恢复）；天津报价已同步筛选，订舱清单只留本航线＋通用项");
+if(routeNote)routeNote.textContent="选择会记住，下次打开还是这条航线；切回「全部」恢复全页";
 document.querySelectorAll("#checkList li").forEach(function(li){
 var rs=(li.getAttribute("data-check-routes")||"all").split(" ");
 li.hidden=!(route==="all"||rs.indexOf("all")>=0||rs.indexOf(route)>=0);});
@@ -1953,7 +1975,7 @@ if(typeof applyCargo==="function"&&typeof cargoSel!=="undefined"&&cargoSel)apply
 if(typeof updateCheck==="function")updateCheck();
 document.dispatchEvent(new CustomEvent("haiyun-route",{detail:route}));
 }
-focusBtns.forEach(function(btn){btn.addEventListener("click",function(){applyRoute(btn.getAttribute("data-route"));});});
+focusBtns.forEach(function(btn){btn.addEventListener("click",function(){applyRoute(btn.getAttribute("data-route"),true);});});
 /* 政策筛选 */
 var cargoSel=document.getElementById("cargoFilter"),cargoCount=document.getElementById("cargoCount");
 function applyCargo(){
@@ -4211,6 +4233,32 @@ html[data-theme="light"] #collapseFab,html[data-theme="light"] #topBtn{backgroun
 /* 10 价表表头不折行 */
 #rateTable th{white-space:nowrap}
 @media (max-width:760px){#rateTable th{white-space:normal}}
+/* 主航线结果卡：紧贴航线按钮下方，点完立刻看得见，不用滑到页尾 */
+.route-result{flex-basis:100%;background:var(--chip);border:1.5px solid var(--teal);border-radius:12px;padding:10px 14px 12px}
+.rr-head{font-size:16.5px;font-weight:800;color:var(--ink);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.rr-head span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.rr-line{margin:4px 0 0;font-size:14.5px;line-height:1.55}
+.rr-line b{color:var(--teal)}
+.rr-note{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--muted)}
+.rr-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.rr-links a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--teal);background:var(--card);color:var(--teal);font-size:13.5px;font-weight:800;text-decoration:none}
+@keyframes rrFlash{0%{background:var(--amber-bg);outline:3px solid var(--amber);outline-offset:2px}100%{background:var(--chip);outline:3px solid transparent;outline-offset:2px}}
+.route-result.rr-flash{animation:rrFlash .9s ease-out}
+@media (prefers-reduced-motion:reduce){.route-result.rr-flash{animation:none}}
+/* 运价预测左右均衡：预测表整宽固定列，拉美说明移到表下整行，分港口整宽两列，不再左密右空 */
+.fc-slim{display:block;margin-top:10px}
+.fc-slim>p.src{margin:10px 0 0;padding:10px 14px;background:var(--chip);border-radius:12px;font-size:13.5px;line-height:1.6}
+.fc-slim .port-fc{margin-top:12px}
+@media (min-width:761px){
+.fc-lines li{grid-template-columns:10em minmax(0,1fr) 13.5em 5.5em;grid-template-areas:"name trend range ev" "name trend range stale";column-gap:12px;row-gap:1px;padding:9px 2px;align-items:center}
+.fl-range{justify-self:stretch;text-align:center}
+.fl-ev,.fl-stale{text-align:right}
+.port-fc ul.tight{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin:6px 0 0}
+}
+@media (max-width:760px){
+.fc-lines li{grid-template-columns:minmax(0,1fr) 12.3em}
+.fl-range{justify-self:stretch;text-align:center;font-size:12.5px;padding:2px 4px}
+}
 </style>
 </body>
 </html>
