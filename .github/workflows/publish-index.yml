@@ -1,0 +1,17 @@
+name: Publish index
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy brief to index.html
+        run: |
+          cp hai-yun-mei-ri-jian-bao.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Publish shipping brief as index.html"
+          git push
