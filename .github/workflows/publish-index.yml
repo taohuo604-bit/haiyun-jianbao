@@ -1,0 +1,31 @@
+name: Publish index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hai-yun-mei-ri-jian-bao.html'
+      - '.github/workflows/publish-index.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy briefing to index.html
+        run: cp hai-yun-mei-ri-jian-bao.html index.html
+      - name: Commit index.html if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "index.html already up to date"
+          else
+            git commit -m "Publish shipping briefing to index.html"
+            git push
+          fi
